@@ -108,6 +108,7 @@ const carouselState = `{
             target="_blank"
             rel="noopener noreferrer"
             class="ml-2 inline-flex items-center gap-1 text-sm font-medium text-slate-700 hover:underline"
+            aria-label="Google Bewertungen von Handycity ansehen"
           >
             <span aria-hidden="true">
               <span class="text-[#4285F4]">G</span><span class="text-[#DB4437]">o</span><span class="text-[#F4B400]">o</span><span class="text-[#4285F4]">g</span><span class="text-[#0F9D58]">l</span><span class="text-[#DB4437]">e</span>
@@ -185,10 +186,15 @@ const carouselState = `{
               <button
                 type="button"
                 @click="goTo(index)"
-                class="h-2 rounded-full transition-all"
-                :class="activeIndex === index ? 'w-8 bg-[#4285F4]' : 'w-2 bg-slate-300 hover:bg-slate-400'"
+                class="group flex h-6 min-w-6 items-center justify-center px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 rounded-full"
                 :aria-label="`Rezension ${index + 1} anzeigen`"
-              ></button>
+                :aria-current="activeIndex === index ? 'true' : 'false'"
+              >
+                <span
+                  class="block h-2 rounded-full transition-all"
+                  :class="activeIndex === index ? 'w-8 bg-[#4285F4]' : 'w-2 bg-slate-300 group-hover:bg-slate-400'"
+                ></span>
+              </button>
             </template>
           </div>
 

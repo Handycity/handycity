@@ -6,7 +6,9 @@
   --color-brand-dark: #7a1017;
   --color-ink: #2d2d2d;
   --color-ink-light: #444444;
-  --color-green: #10B981;
+  /* emerald-700. #10B981 measured 2.2-2.5:1 on white/slate-50/green-light,
+     and only 2.54:1 as a button background under white text. */
+  --color-green: #047857;
   --color-green-light: #D1FAE5;
   --color-slate-50: #F8FAFC;
   --color-slate-100: #F1F5F9;
