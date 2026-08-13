@@ -1,0 +1,25 @@
+version: 2
+updates:
+  # Actions are pinned to commit SHAs so a repointed tag cannot gain write
+  # access to main. Dependabot keeps those SHAs current, which is what makes
+  # pinning maintainable rather than a thing that silently rots.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(actions)"
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      astro:
+        patterns:
+          - astro
+          - "@astrojs/*"
+      dev:
+        dependency-type: development
