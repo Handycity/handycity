@@ -1,0 +1,84 @@
+name: Owner Update Kundenkarte
+
+# Change the loyalty card copy and rules on handycity.at. Publishes only when
+# the page then agrees with the live card at Stempari, so change the card in
+# the Stempari dashboard first and run this afterwards.
+
+on:
+  workflow_dispatch:
+    inputs:
+      headline:
+        description: "Ueberschrift der Kundenkarte (ohne Zahlen wie '6 Stempel')"
+        required: false
+        type: string
+      intro:
+        description: "Einleitungstext (ohne Zahlen wie '25 €')"
+        required: false
+        type: string
+      praemie:
+        description: "Praemie, genau wie auf der Karte, z. B. 'Panzerglas oder Huelle gratis'"
+        required: false
+        type: string
+      stempel_bis_praemie:
+        description: "Stempel bis zur Praemie, z. B. 6"
+        required: false
+        type: string
+      stempelregeln:
+        description: "Stempelregeln, z. B. 'ab 25 = 1 | über 50 = 2' (ab = inklusive, über = darüber)"
+        required: false
+        type: string
+      empfehlung_stempel:
+        description: "Stempel fuers Freunde-Einladen (0 = Bonus entfernen, leer = unveraendert)"
+        required: false
+        type: string
+      geburtstag_stempel:
+        description: "Geburtstagsstempel (0 = Bonus entfernen, leer = unveraendert)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: update
+        env:
+          KUNDENKARTE_HEADLINE: ${{ inputs.headline }}
+          KUNDENKARTE_INTRO: ${{ inputs.intro }}
+          KUNDENKARTE_REWARD: ${{ inputs.praemie }}
+          KUNDENKARTE_STAMPS_REQUIRED: ${{ inputs.stempel_bis_praemie }}
+          KUNDENKARTE_STAMP_RULES: ${{ inputs.stempelregeln }}
+          KUNDENKARTE_REFERRAL_STAMPS: ${{ inputs.empfehlung_stempel }}
+          KUNDENKARTE_BIRTHDAY_STAMPS: ${{ inputs.geburtstag_stempel }}
+        run: |
+          npm run owner:update:kundenkarte
+          # Refreshes the reviewed snapshot and the mirrored card logo. Never
+          # fails the run; the check below decides.
+          npm run stempari:sync
+          # Stops here when the page would contradict the card. The run log
+          # and the summary say which value differs and on which side.
+          npm run stempari:check
+          npm run content:validate
+          ASTRO_TELEMETRY_DISABLED=1 PUBLIC_SITE_BASE=/ npm run build
+          npm run assets:validate
+
+          paths="src/data/content src/data/stempari src/assets/kundenkarte"
+          if [ -z "$(git status --porcelain -- $paths)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A $paths
+          git commit -m "chore: update kundenkarte content"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"

@@ -33,7 +33,8 @@
     "owner:sync:phone-expert": "node scripts/sync-phone-expert.mjs",
     "sync:phone-expert": "node scripts/sync-phone-expert.mjs",
     "stempari:sync": "node scripts/sync-stempari-campaign.mjs",
-    "stempari:check": "node scripts/sync-stempari-campaign.mjs --check"
+    "stempari:check": "node scripts/sync-stempari-campaign.mjs --check",
+    "owner:update:kundenkarte": "node scripts/update-kundenkarte.mjs"
   },
   "dependencies": {
     "@alpinejs/collapse": "^3.15.11",

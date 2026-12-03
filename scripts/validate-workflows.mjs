@@ -61,6 +61,38 @@ for (const name of listed) {
   }
 }
 
+// Owner and sync workflows push straight to main with no pull request, so the
+// commands they run before `git push` are the only review their changes get.
+const REQUIRED_BEFORE_PUSH = [
+  {
+    applies: () => true,
+    steps: ['npm run content:validate', 'npm run build', 'npm run assets:validate'],
+    reason: 'every push publishes'
+  },
+  {
+    // Writing the loyalty card without this check would let the page promise
+    // rules the card does not honour.
+    applies: (source) => /npm run (?:owner:update:kundenkarte|stempari:sync)\b/.test(source),
+    steps: ['npm run stempari:check'],
+    reason: 'it writes the loyalty card, which must agree with the live card'
+  }
+];
+
+for (const [file, { name, source }] of workflows) {
+  const pushAt = source.search(/git\s+push\s+origin\s+HEAD:main/);
+  if (pushAt === -1) continue;
+
+  for (const { applies, steps, reason } of REQUIRED_BEFORE_PUSH) {
+    if (!applies(source)) continue;
+    for (const step of steps) {
+      const at = source.indexOf(step);
+      if (at === -1 || at > pushAt) {
+        errors.push(`${file} ("${name}") pushes to main without running "${step}" first (${reason}).`);
+      }
+    }
+  }
+}
+
 if (errors.length) {
   throw new Error(`Deploy chain is inconsistent:\n- ${errors.join('\n- ')}`);
 }

@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -8,12 +9,63 @@ const ROOT = path.resolve('.');
 const CONTENT_DIR = path.join(ROOT, 'src/data/content');
 const BACKUP_DIR = path.join(ROOT, '.tmp-owner-content-backup');
 
-function runScript(scriptFile, env) {
-  const result = spawnSync(process.execPath, [path.join(ROOT, scriptFile)], {
+function spawnScript(scriptFile, env, args = []) {
+  return spawnSync(process.execPath, [path.join(ROOT, scriptFile), ...args], {
     cwd: ROOT,
-    env: { ...process.env, ...env },
+    env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '', ...env },
     encoding: 'utf8'
   });
+}
+
+function runScriptExpectingFailure(scriptFile, env, args = []) {
+  const result = spawnScript(scriptFile, env, args);
+  assert.notEqual(result.status, 0, `${scriptFile} ${args.join(' ')} should have failed but exited 0.\n${result.stdout}`);
+  return `${result.stdout}\n${result.stderr}`;
+}
+
+/**
+ * A campaign response built from the committed snapshot, with the card
+ * changed as the test needs. Tests never call the live API: a check against
+ * the real campaign would pass or fail depending on what the owner did in the
+ * Stempari dashboard that day.
+ */
+async function writePreviewFixture(change) {
+  const snapshot = JSON.parse(await fs.readFile(path.join(ROOT, 'src/data/stempari/campaign.json'), 'utf8'));
+  const card = structuredClone(snapshot.facts);
+  change(card);
+  const preview = {
+    campaign_id: card.campaignId,
+    status: card.status,
+    organization_name: card.organizationName,
+    description: card.programName,
+    branding: {
+      background_color: card.colors.background,
+      foreground_color: card.colors.foreground,
+      label_color: card.colors.label,
+      logo_url: card.logoUrl
+    },
+    fields: {
+      header: [{ key: 'balance', label: card.labels.balance, value: `0/${card.stampsRequired}` }],
+      primary: [],
+      secondary: [
+        { key: 'customer', label: card.labels.customer, value: 'Test' },
+        { key: 'reward', label: card.labels.reward, value: card.reward }
+      ],
+      auxiliary: [{ key: 'remaining', label: card.labels.remaining, value: `${card.stampsRequired} Stempel` }],
+      back: [
+        { key: 'about', label: 'So funktioniert’s', value: card.about },
+        { key: 'terms', label: 'Bedingungen', value: card.terms },
+        { key: 'account', label: 'Meine Karten', value: `Link: ${card.selfServiceUrl}` }
+      ]
+    }
+  };
+  const file = path.join(os.tmpdir(), `stempari-preview-${process.pid}.json`);
+  await fs.writeFile(file, JSON.stringify(preview));
+  return file;
+}
+
+function runScript(scriptFile, env, args = []) {
+  const result = spawnScript(scriptFile, env, args);
 
   if (result.status !== 0) {
     throw new Error(
@@ -197,6 +249,70 @@ try {
   content = await readCurrentContent();
   service = content.services.items.find((item) => item.name === serviceName);
   assert.equal(service, undefined, 'Service item still exists after remove.');
+
+  // --- Kundenkarte: the owner edits, the drift check gates publishing -----
+
+  runScript('scripts/update-kundenkarte.mjs', {
+    KUNDENKARTE_HEADLINE: 'ZZ Stempel sammeln',
+    KUNDENKARTE_REWARD: 'ZZ Hülle gratis'
+  });
+  content = await readCurrentContent();
+  assert.equal(content.kundenkarte.headline, 'ZZ Stempel sammeln', 'Kundenkarte headline was not updated.');
+  assert.equal(content.kundenkarte.reward, 'ZZ Hülle gratis', 'Kundenkarte reward was not updated.');
+
+  // The card still offers the old reward: publishing must be refused.
+  let fixture = await writePreviewFixture(() => {});
+  let output = runScriptExpectingFailure('scripts/sync-stempari-campaign.mjs', { STEMPARI_PREVIEW_FILE: fixture }, ['--check']);
+  assert.match(output, /Prämie: Seite sagt „ZZ Hülle gratis“/, 'Drift check did not name the reward mismatch.');
+
+  // Once the card says the same, it passes.
+  fixture = await writePreviewFixture((card) => { card.reward = 'ZZ Hülle gratis'; });
+  runScript('scripts/sync-stempari-campaign.mjs', { STEMPARI_PREVIEW_FILE: fixture }, ['--check']);
+
+  runScript('scripts/update-kundenkarte.mjs', {
+    KUNDENKARTE_STAMPS_REQUIRED: '8',
+    KUNDENKARTE_STAMP_RULES: 'ab 30 = 1 | ueber 60,50 € = 3',
+    KUNDENKARTE_BIRTHDAY_STAMPS: '0'
+  });
+  content = await readCurrentContent();
+  assert.deepEqual(
+    content.kundenkarte.stampRules,
+    [{ comparison: 'ab', amount: 30, stamps: 1 }, { comparison: 'über', amount: 60.5, stamps: 3 }],
+    'Stamp rules were not parsed as entered.'
+  );
+  assert.equal(content.kundenkarte.stampsRequired, 8, 'stampsRequired was not updated.');
+  assert(!content.kundenkarte.bonusRules.some((rule) => rule.type === 'geburtstag'), 'Birthday bonus was not removed.');
+
+  // The card's terms still mention the old tiers and the birthday stamp.
+  output = runScriptExpectingFailure('scripts/sync-stempari-campaign.mjs', { STEMPARI_PREVIEW_FILE: fixture }, ['--check']);
+  assert.match(output, /Stempelregeln/, 'Drift check did not report the changed tiers.');
+  assert.match(output, /Bonus „geburtstag“/, 'Drift check did not report the removed birthday bonus.');
+
+  fixture = await writePreviewFixture((card) => {
+    card.reward = 'ZZ Hülle gratis';
+    card.stampsRequired = 8;
+    card.about = 'Für jeden Einkauf ab 30 € gibt es 1 Stempel, bei einem Einkauf über 60,50 € 3 Stempel. Bei 8 Stempeln gibt es eine Hülle gratis.';
+    card.terms = '1 Stempel je Einkauf ab 30 €, 3 Stempel bei einem Einkauf über 60,50 €. Bei 8 Stempeln gibt es eine Hülle gratis. ' +
+      'Freunde einladen: Beide bekommen 1 Stempel.\n\nMehr Infos auf: ' + content.kundenkarte.links.terms;
+  });
+  runScript('scripts/sync-stempari-campaign.mjs', { STEMPARI_PREVIEW_FILE: fixture }, ['--check']);
+
+  // A rule the parser cannot read must fail, not pass silently.
+  fixture = await writePreviewFixture((card) => {
+    card.reward = 'ZZ Hülle gratis';
+    card.stampsRequired = 8;
+    card.about = 'Für jeden Einkauf ab 30 € gibt es 1 Stempel, bei einem Einkauf über 60,50 € 3 Stempel. Am Wochenende 2 Stempel extra.';
+  });
+  output = runScriptExpectingFailure('scripts/sync-stempari-campaign.mjs', { STEMPARI_PREVIEW_FILE: fixture }, ['--check']);
+  assert.match(output, /nicht versteht: „Am Wochenende 2 Stempel extra/, 'Unrecognised rule was not reported.');
+
+  // Owner input the script cannot read is refused with a message in German.
+  output = runScriptExpectingFailure('scripts/update-kundenkarte.mjs', { KUNDENKARTE_STAMP_RULES: 'mehr als 25 = 1' });
+  assert.match(output, /nicht verstanden/, 'Unparseable rule input was not explained.');
+
+  // A count in prose would outlive the next rule change.
+  output = runScriptExpectingFailure('scripts/update-kundenkarte.mjs', { KUNDENKARTE_HEADLINE: '8 Stempel sammeln' });
+  assert.match(output, /kundenkarte\.headline: states "8 Stempel"/, 'Number in the headline was not refused.');
 
   console.log('Owner update flow test completed successfully.');
 } finally {

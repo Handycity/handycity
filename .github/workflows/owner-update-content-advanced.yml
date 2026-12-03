@@ -51,6 +51,11 @@ jobs:
           COMMIT_MESSAGE: ${{ inputs.commit_message }}
         run: |
           npm run owner:update:content
+          # This workflow can edit any field, including the loyalty card's
+          # rules; the same gate as "Owner Update Kundenkarte" applies to them.
+          case "$TARGET_PATH" in
+            kundenkarte*) npm run stempari:check ;;
+          esac
           npm run content:validate
           ASTRO_TELEMETRY_DISABLED=1 PUBLIC_SITE_BASE=/ npm run build
           npm run assets:validate
