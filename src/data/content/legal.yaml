@@ -71,6 +71,13 @@ datenschutz:
     Ab diesem Zeitpunkt werden Daten (insbesondere IP-Adresse und technische
     Verbindungsdaten) an Google übertragen.
     Rechtsgrundlage ist Ihre Einwilligung gemäß Art. 6 Abs. 1 lit. a DSGVO.
+    Ihre Auswahl wird in Ihrem Browser im lokalen Speicher (localStorage) unter
+    dem Eintrag "hc-maps-consent" gespeichert, damit die Karte bei späteren
+    Besuchen nicht erneut bestätigt werden muss. Dabei wird kein Cookie gesetzt
+    und die Auswahl wird nicht an uns übermittelt. Sie können die gespeicherte
+    Auswahl löschen, indem Sie die Website-Daten für handycity.at in Ihrem
+    Browser entfernen. Beim nächsten Besuch bleibt die Karte dann zunächst
+    gesperrt, bis Sie sie erneut aktiv laden.
     Datenschutzerklärung von Google: https://policies.google.com/privacy
 
     5) Externe Inhalte und Verlinkungen
