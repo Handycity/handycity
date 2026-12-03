@@ -6,6 +6,7 @@ import TrustBar from '../components/TrustBar.astro';
 import ServicesHub from '../components/ServicesHub.astro';
 import PriceCalculator from '../components/PriceCalculator.astro';
 import GeraeteRetterPraemie from '../components/GeraeteRetterPraemie.astro';
+import Kundenkarte from '../components/Kundenkarte.astro';
 import Brands from '../components/Brands.astro';
 import Trust from '../components/Trust.astro';
 import Process from '../components/Process.astro';
@@ -60,6 +61,7 @@ const reviewsData = liveReviews
     <PriceCalculator calculator={content.calculator} company={content.company} bonus={content.geraeteRetterPraemie} />
 
     <GeraeteRetterPraemie data={content.geraeteRetterPraemie} />
+    <Kundenkarte data={content.kundenkarte} />
     <Trust trust={content.trust} />
     <WillhabenShop willhaben={content.willhaben} />
     <GoogleReviews reviews={reviewsData} />

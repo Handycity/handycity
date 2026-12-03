@@ -1,0 +1,38 @@
+---
+import KundenkartePreview from './KundenkartePreview.astro';
+import KundenkarteRules from './KundenkarteRules.astro';
+import type { Kundenkarte } from '../lib/content-types';
+
+interface Props {
+  data: Kundenkarte;
+}
+
+const { data } = Astro.props;
+---
+<section id="kundenkarte" class="bg-white py-16 md:py-24" aria-labelledby="kundenkarte-heading">
+  <div class="mx-auto grid max-w-7xl items-center gap-12 px-4 lg:grid-cols-[1.1fr_0.9fr]">
+    <div class="mx-auto max-w-xl lg:mx-0">
+      <span class="mb-4 inline-flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-sm font-semibold text-brand">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        {data.kicker}
+      </span>
+      <h2 id="kundenkarte-heading" class="mb-4 text-2xl font-bold text-brand md:text-3xl">{data.headline}</h2>
+      <p class="mb-8 text-slate-600">{data.intro}</p>
+
+      <h3 class="mb-3 font-semibold text-slate-800">{data.rulesHeadline}</h3>
+      <KundenkarteRules data={data} />
+
+      {/* Points at our own page, not at the provider: every link we control
+          enters through /kundenkarte, see src/pages/kundenkarte.astro. */}
+      <a
+        href={`${import.meta.env.BASE_URL}kundenkarte`}
+        class="mt-8 inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      >
+        {data.cta.section}
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+
+    <KundenkartePreview data={data} />
+  </div>
+</section>

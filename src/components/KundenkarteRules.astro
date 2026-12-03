@@ -1,0 +1,34 @@
+---
+import type { Kundenkarte } from '../lib/content-types';
+import { stampCount, stampRuleCondition } from '../lib/kundenkarte.mjs';
+
+interface Props {
+  data: Kundenkarte;
+}
+
+const { data } = Astro.props;
+const { wording } = data;
+---
+{/* Rendered from the structured rules, never from prose, so the numbers here
+    are the numbers `npm run stempari:check` compares with the card. A <dl>
+    group may only hold <dt>/<dd> directly, so a bonus note is a second <dd>
+    placed by the grid rather than wrapped in its own element. */}
+<dl class="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white text-left">
+  {data.stampRules.map((rule) => (
+    <div class="flex items-baseline justify-between gap-4 px-4 py-3">
+      <dt class="text-slate-700">{stampRuleCondition(rule, wording)}</dt>
+      <dd class="shrink-0 font-semibold text-ink">{stampCount(rule.stamps, wording)}</dd>
+    </div>
+  ))}
+  <div class="flex items-baseline justify-between gap-4 bg-green-light/50 px-4 py-3">
+    <dt class="font-semibold text-ink">{stampCount(data.stampsRequired, wording)}</dt>
+    <dd class="text-right font-semibold text-green">{data.reward}</dd>
+  </div>
+  {data.bonusRules.map((rule) => (
+    <div class="grid grid-cols-[1fr_auto] items-baseline gap-x-4 px-4 py-3">
+      <dt class="text-slate-700">{rule.label}</dt>
+      <dd class="font-semibold text-ink">+{stampCount(rule.stamps, wording)}</dd>
+      <dd class="col-span-2 mt-1 text-sm text-slate-600">{rule.note}</dd>
+    </div>
+  ))}
+</dl>
