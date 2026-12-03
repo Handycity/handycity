@@ -55,6 +55,7 @@ Fuer die haeufigsten Aenderungen gibt es vorbereitete Workflows unter `Actions`.
 - `Owner Update FAQ Item`
 - `Owner Update Willhaben Offer`
 - `Owner Update Content Advanced`
+- `Owner Update Kundenkarte`
 - `Sync Willhaben Offers`
 - `Sync Google Reviews Backup`
 

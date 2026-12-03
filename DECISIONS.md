@@ -123,3 +123,60 @@
 **Current:** Original images in `src/assets/images/`, logo copied to `public/images/`
 **Future:** Astro's `<Image>` component can be used to auto-generate WebP/AVIF with responsive srcset
 **Note:** For Phase 4, images should be optimized and properly integrated with `<picture>` elements
+
+---
+
+## 9. Loyalty card entry point: our own page, not the provider's link
+
+**Date:** 2026-12-03
+**Choice:** Every link Handycity controls (posters, stickers, the counter
+display, social profiles, the homepage) points to `https://handycity.at/kundenkarte`.
+That page explains the card and links on to the Stempari signup.
+**Alternatives considered:** linking or printing the Stempari join URL directly;
+a redirect page.
+
+**Rationale:**
+- On Stempari's Free and Pro plans the passes are signed under Stempari's
+  Apple Pass Type ID. When the contract ends the cards are blocked and their QR
+  codes redirect to stempari.at. Every URL after our page belongs to the
+  provider. This page is the one URL in the funnel we own, so a provider
+  change means editing `kundenkarte.yaml`, not reprinting.
+- There is no server-side redirect: the site is static on GitHub Pages. The
+  outbound link is the control, and the page works with JavaScript off.
+- There is no automatic forward. A timed redirect fails WCAG 2.2.1 unless the
+  visitor can stop it, nobody can tell when a page has been read, and this is
+  where a customer learns who processes their data before handing it over.
+- `build.format: 'preserve'` makes the page `kundenkarte.html`, which GitHub
+  Pages serves at `/kundenkarte` with a 200. Under the default `directory`
+  format `/kundenkarte` is a 301 to `/kundenkarte/`. The printed URL, the
+  canonical and the sitemap entry are the same string.
+- `?src=…` values on printed codes are accepted and ignored for now. The site
+  has no analytics (decision 7) and GitHub Pages exposes no logs. They are on
+  the printed codes so that the URLs need not change once something can read
+  them.
+
+**Do not:** replace the page with a meta refresh, link print material to
+karte.stempari.at, or add the page to the sitemap exclusion filter.
+
+---
+
+## 10. Brand red on the loyalty card: `#9c141d`
+
+**Date:** 2026-12-03
+**Choice:** The card's label colour is the site's brand token `--color-brand:
+#9c141d`, not `#e71518`, which the campaign was configured with.
+
+**Rationale:**
+- The label colour sets small uppercase text on a white card. `#e71518` on
+  white measures 4.65:1, which barely passes WCAG AA for normal text.
+  `#9c141d` measures 8.3:1.
+- `#9c141d` is already the brand colour of every heading and button on the
+  site. The card is reached from the site, so the two should match.
+- `#e71518` is close to the red of the emblem artwork (a gradient around
+  `#e41418`). That red stays in the logo image. It is artwork, not a colour
+  token, and should not be "corrected" towards either value.
+
+**Applied:** on the site, the card preview uses the `brand` token. On the card,
+the owner changes the label colour in the Stempari dashboard (see
+`brand/README.md`). Until then `npm run stempari:check` prints a warning. It is
+a warning and not a failure because a colour cannot mislead a customer.

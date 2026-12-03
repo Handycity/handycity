@@ -35,7 +35,7 @@ src/
 │   ├── content-types.ts     # TypeScript-Typen, aus dem Schema abgeleitet
 │   ├── hours.mjs            # Oeffnungszeiten-Formatierung
 │   └── brands.mjs           # Marken-Logos und -Emojis
-├── pages/               # index.astro, impressum.astro, datenschutz.astro
+├── pages/               # index, kundenkarte, impressum/, datenschutz/
 └── styles/
     └── global.css       # Tailwind + Design-Tokens
 public/
@@ -43,6 +43,7 @@ public/
 ├── robots.txt           # verweist auf die generierte sitemap-index.xml
 ├── brands/ images/ vendor/
 scripts/                 # Owner-Actions, Sync-Jobs, Validierung
+brand/                   # Wallet-Bilder fuer Stempari (nicht ausgeliefert)
 docs/                    # Review + archivierte Dokumente
 ```
 
@@ -62,6 +63,7 @@ npm run content:validate    # Content gegen src/lib/content-schema.mjs pruefen
 npm run workflows:validate  # Deploy-Kette: jeder pushende Workflow ist verdrahtet
 npm run check               # TypeScript/Astro-Typen
 npm run prices:check        # Preis-Import in den Content-Store uebernommen?
+npm run stempari:check      # Kundenkarte: Seite und Live-Karte bei Stempari gleich?
 npm run build
 npm run assets:validate     # laeuft nach dem Build gegen die echten Referenzen
 ```
@@ -81,6 +83,7 @@ Fuer den Betreiber gibt es jetzt GitHub-native Pflegewege ohne externes CMS:
 - `Actions -> Owner Update FAQ Item`
 - `Actions -> Owner Update Willhaben Offer`
 - `Actions -> Owner Update Content Advanced` (voller Zugriff auf beliebige Felder im Content-Store inkl. Add/Edit/Delete)
+- `Actions -> Owner Update Kundenkarte` (Praemie und Stempelregeln; veroeffentlicht nur, wenn die Live-Karte dasselbe sagt)
 
 Diese Workflows schreiben die geprueften Aenderungen direkt nach `main` und loesen danach automatisch Build und Deploy aus.
 
@@ -128,6 +131,26 @@ npm run content:validate
 - CI / GitHub Actions: `.github/workflows/owner-sync-phone-expert.yml` is
   manual-only for now (`workflow_dispatch`); the monthly schedule is commented
   out pending the decision above.
+
+## Kundenkarte (Stempari)
+
+`src/data/content/kundenkarte.yaml` holds the card copy and the rules as
+structured data. `https://handycity.at/kundenkarte` is the entry point for
+every link we print; see `DECISIONS.md` §9 before changing it.
+
+```sh
+npm run stempari:sync    # refresh src/data/stempari/campaign.json and the mirrored card logo
+npm run stempari:check   # non-zero when page and live card disagree on the rules
+```
+
+Neither runs during `npm run build`. The build reads only committed files and
+makes no request to Stempari. Both scripts fall back to the committed snapshot
+when the API is slow or down, and neither ever rewrites customer-facing copy.
+Tests use `STEMPARI_PREVIEW_FILE` and never touch the live campaign. Never
+create a card against the live campaign while testing: it registers a real
+person under Handycity's controllership.
+
+Wallet images for the Stempari dashboard: `brand/README.md`.
 
 ## Architektur-Entscheidungen
 

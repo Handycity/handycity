@@ -94,6 +94,7 @@ Die wichtigsten Workflows liegen in:
 - `.github/workflows/owner-update-faq-item.yml`
 - `.github/workflows/owner-update-willhaben-offer.yml`
 - `.github/workflows/owner-update-content-advanced.yml`
+- `.github/workflows/owner-update-kundenkarte.yml`
 - `.github/workflows/owner-sync-willhaben.yml`
 - `.github/workflows/owner-sync-google-reviews.yml`
 - `.github/workflows/validate-site.yml`
@@ -607,6 +608,67 @@ Beispiele:
 - `target_path`: `calculator.prices`
 - `key_fields`: `brand,device,repair`
 - `value_json`: `{"brand":"Apple","device":"iPhone 15","repair":"Akku Tausch"}`
+
+--------------------------------------------------
+### 5.11 Owner Update Kundenkarte
+--------------------------------------------------
+
+Workflow:
+
+- `Actions -> Owner Update Kundenkarte`
+
+Damit aenderbar:
+
+- Ueberschrift und Einleitung der Kundenkarte auf der Startseite und auf
+  https://handycity.at/kundenkarte
+- Praemie
+- Anzahl der Stempel bis zur Praemie
+- Stempelregeln
+- Bonus fuers Freunde-Einladen und Geburtstagsstempel
+
+Wichtig: Die Karte selbst (Apple Wallet, Google Wallet) wird im
+Stempari-Dashboard eingestellt, nicht hier. Der Workflow veroeffentlicht nur,
+wenn die Website danach genau dasselbe sagt wie die Karte. Deshalb:
+
+1. Zuerst die Karte im Stempari-Dashboard aendern.
+2. Dann diesen Workflow mit denselben Werten starten.
+
+Weichen Seite und Karte voneinander ab, bricht der Workflow ab und nennt die
+Stelle, z. B. `Prämie: Seite sagt „…“, Karte sagt „…“`. Es wird dann nichts
+veroeffentlicht. Ist Stempari gerade nicht erreichbar, spaeter erneut starten.
+
+Felder (leer lassen = unveraendert):
+
+- `headline`, `intro`: Text ohne Zahlen wie „6 Stempel“ oder „25 €“. Zahlen
+  stehen nur in den Feldern unten, sonst widerspricht die Ueberschrift der
+  Karte, sobald sich eine Regel aendert. Der Workflow lehnt solche Texte ab.
+- `praemie`: genau so geschrieben wie auf der Karte
+- `stempel_bis_praemie`: z. B. `6`
+- `stempelregeln`: z. B. `ab 25 = 1 | über 50 = 2`
+  - `ab 25` heisst: 25,00 € zaehlt schon
+  - `über 50` heisst: erst ab 50,01 €; ein Einkauf um genau 50 € bekommt die
+    niedrigere Stufe
+- `empfehlung_stempel`, `geburtstag_stempel`: Anzahl Stempel, `0` entfernt den
+  Bonus
+
+Beispiel – Praemie aendern:
+
+- `praemie`: `Panzerglas, Hülle oder Ladekabel gratis`
+
+Beispiel – Regeln aendern:
+
+- `stempel_bis_praemie`: `8`
+- `stempelregeln`: `ab 30 = 1 | über 60 = 2`
+
+Den Workflow auch ohne Eingaben starten, nachdem bei Stempari das Logo oder ein
+Text geaendert wurde: Er uebernimmt das neue Logo fuer die Vorschau auf der
+Website und prueft die Regeln erneut.
+
+Taeglich prueft ausserdem `Check Stempari Campaign`, ob Seite und Karte noch
+uebereinstimmen. Schlaegt dieser Lauf fehl, wurde bei Stempari etwas geaendert,
+das auf der Website noch fehlt.
+
+Bilder und Farben fuer das Stempari-Dashboard: siehe `brand/README.md`.
 
 --------------------------------------------------
 ## 6. Direkte Bearbeitung der Content-Dateien
