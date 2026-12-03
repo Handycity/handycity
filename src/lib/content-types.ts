@@ -24,3 +24,7 @@ export type PriceEntry = Calculator['prices'][number];
 export type GeraeteRetterPraemie = Content['geraeteRetterPraemie'];
 export type Willhaben = Content['willhaben'];
 export type Faq = Content['faq'];
+export type FaqItem = Faq['items'][number];
+export type Kundenkarte = Content['kundenkarte'];
+export type StampRule = Kundenkarte['stampRules'][number];
+export type BonusRule = Kundenkarte['bonusRules'][number];

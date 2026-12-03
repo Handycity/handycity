@@ -20,3 +20,15 @@ faq:
       answer: Die Kosten hängen vom Gerät und Schaden ab. Kontaktieren Sie uns für ein unverbindliches Angebot. Mit der Geräte-Retter-Prämie sparen Sie bis zu 50 %.
     - question: Kann ich bei euch auch ein Handy kaufen oder verkaufen?
       answer: Ja, Sie können bei uns Smartphones kaufen und Geräte direkt im Geschäft zum Ankauf anbieten.
+    - question: Brauche ich für die Kundenkarte eine App?
+      answer: Nein, eine eigene Handycity-App brauchen Sie nicht. Die Karte wird in Apple Wallet gespeichert, die auf jedem iPhone vorinstalliert ist, oder in Google Wallet auf Android. Ist Google Wallet auf Ihrem Handy nicht installiert, bekommen Sie die App kostenlos im Play Store. Unterstützt Ihr Handy keine der beiden Wallets, sprechen Sie uns im Geschäft an.
+      topic: kundenkarte
+    - question: Was passiert mit meinen Stempeln, wenn ich ein neues Handy bekomme?
+      answer: Ihre Stempel liegen nicht nur auf dem Handy, sondern auch bei uns. Auf der Rückseite Ihrer Karte finden Sie den Link „Meine Karten & Einstellungen“. Dort holen Sie die Karte auf Ihr neues Handy; zur Sicherheit bekommen Sie dabei einen Bestätigungscode an Ihre E-Mail-Adresse. Ihr Stempelstand bleibt erhalten.
+      topic: kundenkarte
+    - question: Was passiert, wenn ich die Karte aus der Wallet lösche?
+      answer: Ihre Stempel bleiben zunächst erhalten. Legen Sie die Karte innerhalb von 90 Tagen wieder in eine Wallet, zum Beispiel über „Meine Karten & Einstellungen“, ist alles wie vorher. Liegt die Karte 90 Tage in keiner Wallet, wird sie automatisch anonymisiert und die gesammelten Stempel verfallen. Möchten Sie, dass wir Ihre Daten sofort löschen, genügt eine kurze Nachricht an uns – die Kontaktdaten finden Sie im Impressum.
+      topic: kundenkarte
+    - question: Welche Daten speichert die Kundenkarte?
+      answer: Ihren Namen, Ihre E-Mail-Adresse, die Kartennummer und den Verlauf Ihrer Stempel, Ihren Geburtstag nur, wenn Sie ihn angeben. Speichern Sie die Karte in Google Wallet, erhält Google Name, E-Mail-Adresse, Kartennummer, Stempelstand und Kartengestaltung. Alle Details finden Sie in unserer Datenschutzerklärung.
+      topic: kundenkarte

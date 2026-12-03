@@ -202,6 +202,179 @@ const legalPage = z.object({
   content: nonEmpty('content')
 });
 
+/**
+ * The loyalty card.
+ *
+ * The rules are structured rather than prose because three places must agree
+ * on them: this page, the card the provider issues, and the provider's terms.
+ * scripts/sync-stempari-campaign.mjs compares these fields with the live
+ * campaign; prose could only be compared by guessing.
+ *
+ * `comparison` uses the words the terms use. "ab 25" includes 25,00 €,
+ * "über 50" does not, so a 50,00 € purchase earns the lower tier. That
+ * boundary is a promise to customers, so it is a field and not a rendering
+ * detail.
+ */
+const stampCount = z.number().int().min(1).max(50);
+
+const httpsUrl = z
+  .string()
+  .trim()
+  .refine((value) => /^https:\/\//.test(value), 'must start with https://');
+
+const kundenkarte = z.object({
+  programName: nonEmpty('programName'),
+  kicker: nonEmpty('kicker'),
+  headline: nonEmpty('headline'),
+  intro: nonEmpty('intro'),
+  stampsRequired: stampCount,
+  reward: nonEmpty('reward'),
+  rulesHeadline: nonEmpty('rulesHeadline'),
+  stampRules: z.array(z.object({
+    comparison: z.enum(['ab', 'über']),
+    amount: z.number().positive(),
+    stamps: stampCount
+  })).min(1),
+  bonusRules: z.array(z.object({
+    type: z.enum(['empfehlung', 'geburtstag']),
+    label: nonEmpty('label'),
+    note: nonEmpty('note'),
+    stamps: stampCount
+  })),
+  wording: z.object({
+    purchase: nonEmpty('purchase'),
+    stamps: nonEmpty('stamps')
+  }),
+  stepsHeadline: nonEmpty('stepsHeadline'),
+  steps: z.array(z.object({
+    step: nonEmpty('step'),
+    title: nonEmpty('title'),
+    description: nonEmpty('description')
+  })).min(1),
+  card: z.object({
+    caption: nonEmpty('caption'),
+    namePlaceholder: nonEmpty('namePlaceholder'),
+    codeHint: nonEmpty('codeHint'),
+    labels: z.object({
+      balance: nonEmpty('balance'),
+      customer: nonEmpty('customer'),
+      reward: nonEmpty('reward'),
+      remaining: nonEmpty('remaining')
+    })
+  }),
+  cta: z.object({
+    section: nonEmpty('section'),
+    join: nonEmpty('join'),
+    terms: nonEmpty('terms'),
+    selfService: nonEmpty('selfService')
+  }),
+  joinNote: nonEmpty('joinNote'),
+  selfServiceNote: nonEmpty('selfServiceNote'),
+  privacy: z.object({
+    headline: nonEmpty('headline'),
+    text: nonEmpty('text'),
+    linkText: nonEmpty('linkText')
+  }),
+  page: z.object({
+    title: nonEmpty('title'),
+    description: nonEmpty('description'),
+    faqHeadline: nonEmpty('faqHeadline'),
+    faqTopic: nonEmpty('faqTopic')
+  }),
+  links: z.object({
+    join: httpsUrl,
+    terms: httpsUrl,
+    selfService: httpsUrl
+  }),
+  provider: z.object({
+    name: nonEmpty('name'),
+    campaignId: z.uuid()
+  })
+});
+
+/**
+ * Prose fields of the loyalty card that must not restate a number the rules
+ * already carry. A headline saying "6 Stempel" keeps saying it after the owner
+ * changes stampsRequired to 8, and the page then contradicts the card.
+ */
+const KUNDENKARTE_PROSE_FIELDS = [
+  ['headline'],
+  ['intro'],
+  ['joinNote'],
+  ['selfServiceNote'],
+  ['page', 'title'],
+  ['page', 'description']
+];
+const STATED_RULE_NUMBER = /\d+(?:[.,]\d+)?\s*(?:Stempel|€|Euro)/i;
+
+function checkKundenkarte(content, ctx) {
+  const card = content.kundenkarte;
+
+  const prose = [
+    ...KUNDENKARTE_PROSE_FIELDS.map((path) => [path, path.reduce((node, key) => node[key], card)]),
+    ...card.bonusRules.map((rule, index) => [['bonusRules', index, 'note'], rule.note]),
+    ...card.steps.map((step, index) => [['steps', index, 'description'], step.description])
+  ];
+  for (const [path, text] of prose) {
+    const match = text.match(STATED_RULE_NUMBER);
+    if (match) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['kundenkarte', ...path],
+        message: `states "${match[0]}" in prose; the number belongs in stampsRequired, stampRules or bonusRules so the page cannot contradict the card`
+      });
+    }
+  }
+
+  // Tiers must read top to bottom as "more spent, more stamps". Anything else
+  // is either a typo or a rule set no customer could predict.
+  for (let index = 1; index < card.stampRules.length; index += 1) {
+    const previous = card.stampRules[index - 1];
+    const current = card.stampRules[index];
+    if (current.amount <= previous.amount || current.stamps <= previous.stamps) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['kundenkarte', 'stampRules', index],
+        message: 'stamp rules must be ordered by rising amount, each earning more stamps than the one before'
+      });
+    }
+  }
+
+  const seenBonus = new Set();
+  for (const [index, rule] of card.bonusRules.entries()) {
+    if (seenBonus.has(rule.type)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['kundenkarte', 'bonusRules', index, 'type'],
+        message: `duplicate bonus rule "${rule.type}"`
+      });
+    }
+    seenBonus.add(rule.type);
+  }
+
+  // Every provider link must point at the same campaign. A join link copied
+  // from another campaign would sign customers up for a card whose rules this
+  // page does not describe.
+  for (const [key, url] of Object.entries(card.links)) {
+    if (!url.includes(card.provider.campaignId)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['kundenkarte', 'links', key],
+        message: `does not contain the campaign id ${card.provider.campaignId}`
+      });
+    }
+  }
+
+  const topical = content.faq.items.filter((item) => item.topic === card.page.faqTopic);
+  if (!topical.length) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['kundenkarte', 'page', 'faqTopic'],
+      message: `no FAQ item has topic "${card.page.faqTopic}", so /kundenkarte would show an empty FAQ`
+    });
+  }
+}
+
 export const contentSchema = z
   .object({
     site,
@@ -235,9 +408,13 @@ export const contentSchema = z
       headline: nonEmpty('headline'),
       items: z.array(z.object({
         question: nonEmpty('question'),
-        answer: nonEmpty('answer')
+        answer: nonEmpty('answer'),
+        // Lets a subpage show the questions that concern it (e.g. /kundenkarte)
+        // while the homepage keeps rendering every item.
+        topic: z.string().trim().min(1).optional()
       }))
     }),
+    kundenkarte,
     impressum: legalPage,
     datenschutz: legalPage
   })
@@ -270,6 +447,8 @@ export const contentSchema = z
       }
       seenPrice.add(key);
     }
+
+    checkKundenkarte(content, ctx);
   });
 
 /**

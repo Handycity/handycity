@@ -1,0 +1,77 @@
+# ============================================================
+# Handycity.at - Content Segment
+# ============================================================
+# File: kundenkarte.yaml
+# Scope: Customer Loyalty Card
+# ============================================================
+
+kundenkarte:
+  programName: Handycity Pass
+  kicker: Kundenkarte
+  headline: Stempel sammeln, Prämie abholen
+  intro: Mit dem Handycity Pass sammeln Sie bei jedem Einkauf Stempel – direkt in Apple Wallet auf dem iPhone oder in Google Wallet auf Android. Eine eigene Handycity-App brauchen Sie dafür nicht.
+  stampsRequired: 6
+  reward: Panzerglas oder Hülle gratis
+  rulesHeadline: So sammeln Sie Stempel
+  stampRules:
+    - comparison: ab
+      amount: 25
+      stamps: 1
+    - comparison: über
+      amount: 50
+      stamps: 2
+  bonusRules:
+    - type: empfehlung
+      label: Freunde einladen
+      note: Gilt für Sie und die eingeladene Person – für Sie, sobald die neue Karte zum ersten Mal bei uns einkauft.
+      stamps: 1
+    - type: geburtstag
+      label: Geburtstag
+      note: Wenn Sie Ihren Geburtstag freiwillig angeben, an Ihrem Geburtstag geschenkt.
+      stamps: 1
+  wording:
+    purchase: Einkauf
+    stamps: Stempel
+  stepsHeadline: So funktioniert’s
+  steps:
+    - step: "1"
+      title: Karte holen
+      description: Mit Name und E-Mail-Adresse anmelden und die Karte in Apple Wallet oder Google Wallet speichern.
+    - step: "2"
+      title: Beim Einkauf vorzeigen
+      description: Zeigen Sie an der Kassa den QR-Code auf Ihrer Karte. Wir stempeln, Ihre Karte zeigt den neuen Stand.
+    - step: "3"
+      title: Prämie abholen
+      description: Ist die Karte voll, lösen Sie die Prämie bei Ihrem nächsten Besuch im Geschäft ein.
+  card:
+    caption: Vorschau – so sieht Ihre Karte nach der Anmeldung aus.
+    namePlaceholder: Ihr Name
+    codeHint: Ihr persönlicher QR-Code zum Stempeln
+    labels:
+      balance: Stempel
+      customer: Kunde
+      reward: Prämie
+      remaining: Noch
+  cta:
+    section: Mehr zur Kundenkarte
+    join: Jetzt Karte holen
+    terms: Teilnahmebedingungen
+    selfService: Meine Karte verwalten
+  joinNote: Die Anmeldung läuft auf der Plattform unseres Dienstleisters Stempari. Verantwortlich für Ihre Daten bleibt Handycity.
+  selfServiceNote: Schon Kunde? Hier ändern Sie Ihre Angaben, tragen Ihren Geburtstag nach oder holen die Karte auf ein neues Handy.
+  privacy:
+    headline: Ihre Daten
+    text: Für Ihre Karte verarbeiten wir Name, E-Mail-Adresse, Kartennummer und den Verlauf Ihrer Stempel, freiwillig auch Ihren Geburtstag. Speichern Sie die Karte in Google Wallet, erhält Google Name, E-Mail-Adresse, Kartennummer, Stempelstand und Kartengestaltung. Liegt Ihre Karte 90 Tage in keiner Wallet, wird sie anonymisiert.
+    linkText: Alle Details in unserer Datenschutzerklärung
+  page:
+    title: Handycity Pass – die Kundenkarte von Handycity Klagenfurt
+    description: Stempel sammeln bei jedem Einkauf und eine Prämie abholen – die Kundenkarte von Handycity Klagenfurt für Apple Wallet und Google Wallet, ohne eigene App.
+    faqHeadline: Häufige Fragen zur Kundenkarte
+    faqTopic: kundenkarte
+  links:
+    join: https://karte.stempari.at/join/07406792-10a7-4d4d-8533-519865afd049
+    terms: https://karte.stempari.at/bedingungen/07406792-10a7-4d4d-8533-519865afd049
+    selfService: https://karte.stempari.at/meine-karten?k=07406792-10a7-4d4d-8533-519865afd049
+  provider:
+    name: Stempari
+    campaignId: 07406792-10a7-4d4d-8533-519865afd049
