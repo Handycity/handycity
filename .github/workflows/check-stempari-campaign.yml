@@ -1,0 +1,26 @@
+name: Check Stempari Campaign
+
+# The card's rules live in the Stempari dashboard, where they can change
+# without any commit here. Validate Site Content only runs on pushes, so this
+# daily run is what notices a change made on the card side. It only reads: it
+# reports drift and never edits the page.
+
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run stempari:check

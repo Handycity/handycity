@@ -31,7 +31,9 @@
     "owner:sync:willhaben": "node scripts/sync-willhaben-offers.mjs",
     "owner:sync:google": "node scripts/save-google-reviews-backup.mjs",
     "owner:sync:phone-expert": "node scripts/sync-phone-expert.mjs",
-    "sync:phone-expert": "node scripts/sync-phone-expert.mjs"
+    "sync:phone-expert": "node scripts/sync-phone-expert.mjs",
+    "stempari:sync": "node scripts/sync-stempari-campaign.mjs",
+    "stempari:check": "node scripts/sync-stempari-campaign.mjs --check"
   },
   "dependencies": {
     "@alpinejs/collapse": "^3.15.11",

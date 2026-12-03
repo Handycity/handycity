@@ -31,6 +31,10 @@ jobs:
       # Fails if the phone-expert import has entries not yet folded into the
       # content store, so unvalidated prices can never reach a customer.
       - run: npm run prices:check
+      # Fails when the loyalty-card rules on the page and on the live card
+      # disagree. Falls back to the committed snapshot when Stempari cannot be
+      # reached, so an outage there does not fail this job.
+      - run: npm run stempari:check
       - run: npm run build
         env:
           ASTRO_TELEMETRY_DISABLED: 1

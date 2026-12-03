@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-12-03T19:59:33.627Z",
+  "source": "https://api.stempari.at/api/v1/campaigns/07406792-10a7-4d4d-8533-519865afd049/preview.json",
+  "facts": {
+    "campaignId": "07406792-10a7-4d4d-8533-519865afd049",
+    "status": "active",
+    "organizationName": "Handycity Klagenfurt",
+    "programName": "Handycity Pass",
+    "colors": {
+      "label": "#e71518",
+      "background": "#ffffff",
+      "foreground": "#101315"
+    },
+    "stampsRequired": 6,
+    "reward": "Panzerglas oder Hülle gratis",
+    "labels": {
+      "balance": "STEMPEL",
+      "customer": "KUNDE",
+      "reward": "PRÄMIE",
+      "remaining": "NOCH"
+    },
+    "about": "Für jeden Einkauf ab 25 € gibt es 1 Stempel, bei einem Einkauf über 50 € 2 Stempel. Bei 6 Stempeln bekommen Sie ein Panzerglas oder eine Hülle gratis.",
+    "terms": "1 Stempel je Einkauf ab 25 €, 2 Stempel bei einem Einkauf über 50 €. Bei 6 Stempeln gibt es ein Panzerglas oder eine Hülle gratis. Freunde einladen: Beide bekommen 1 Stempel, die Einladende, sobald die neue Karte zum ersten Mal einkauft. Geburtstag freiwillig; wer ihn angibt, bekommt am Geburtstag 1 Stempel geschenkt.\n\nMehr Infos auf: https://karte.stempari.at/bedingungen/07406792-10a7-4d4d-8533-519865afd049",
+    "termsUrl": "https://karte.stempari.at/bedingungen/07406792-10a7-4d4d-8533-519865afd049",
+    "selfServiceUrl": "https://karte.stempari.at/meine-karten?k=07406792-10a7-4d4d-8533-519865afd049",
+    "logoUrl": "https://klzzupbkozfulemnzggv.supabase.co/storage/v1/object/public/card-assets/3c0ce371-7d52-4dc0-9da3-fe6b81647b63/logo-mwxb5hq6.png"
+  },
+  "logo": {
+    "path": "src/assets/kundenkarte/karten-logo.png",
+    "sourceUrl": "https://klzzupbkozfulemnzggv.supabase.co/storage/v1/object/public/card-assets/3c0ce371-7d52-4dc0-9da3-fe6b81647b63/logo-mwxb5hq6.png",
+    "sourceSha256": "2fa137539b1757ea72cf0fbc255558f60a269d2a501c8cc1cfb28c568d60bcac",
+    "width": 416,
+    "height": 360
+  }
+}
