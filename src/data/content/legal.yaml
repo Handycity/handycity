@@ -117,33 +117,28 @@ datenschutz:
     Protokolle und die Statistik beruhen auf unserem berechtigten Interesse an
     einem sicheren und funktionierenden Dienst (Art. 6 Abs. 1 lit. f DSGVO). Den
     Nachweis Ihrer Einwilligung speichern wir, weil wir ihn erbringen müssen
-    (Art. 7 Abs. 1 DSGVO). Bestellen Sie über die Karte einen Newsletter von uns,
-    geschieht das nur mit Ihrer gesonderten Einwilligung und Bestätigung per
-    E-Mail (Art. 6 Abs. 1 lit. a DSGVO, § 174 TKG 2021); abmelden können Sie
-    sich jederzeit über den Link in jedem Newsletter.
+    (Art. 7 Abs. 1 DSGVO). Einen Newsletter verschicken wir über die Karte
+    nicht.
 
-    Google Wallet: Wenn Sie die Karte in Google Wallet speichern, übermitteln
-    wir Ihren Namen, Ihre E-Mail-Adresse, die Kartennummer, den Stempelstand und
-    die Gestaltung der Karte an Google (Google Ireland Limited, Gordon House,
-    Barrow Street, Dublin 4, Irland). Google speichert die Karte und hält sie
-    bei jeder Änderung des Stempelstands aktuell. Google verarbeitet diese Daten
-    auch in eigener Verantwortung nach seiner Datenschutzerklärung
-    (https://policies.google.com/privacy); dabei ist eine Übermittlung in die
-    USA möglich, für die Google LLC nach dem EU-US Data Privacy Framework
-    zertifiziert ist. Diese Übermittlung geschieht nur, wenn Sie die Karte
-    selbst zu Google Wallet hinzufügen.
+    Google Wallet: Nur wenn Sie die Karte selbst zu Google Wallet hinzufügen,
+    übermitteln wir Ihren Namen, Ihre E-Mail-Adresse, die Kartennummer, den
+    Stempelstand und die Gestaltung der Karte an Google (Google Ireland
+    Limited, Gordon House, Barrow Street, Dublin 4, Irland) und halten die
+    Karte dort bei jeder Änderung des Stempelstands aktuell. Für die weitere
+    Verarbeitung in Google Wallet ist Google selbst verantwortlich; Näheres in
+    der Datenschutzerklärung von Google: https://policies.google.com/privacy
 
     Apple Wallet: Wenn Sie die Karte in Apple Wallet speichern, meldet Ihr
-    iPhone eine Geräte-Kennung und ein Push-Token bei unserem Auftragsverarbeiter
-    an. Ändert sich Ihr Stempelstand, erhält Apple über den Apple Push
-    Notification Service nur dieses Push-Token und ein Aktualisierungssignal
-    ohne Inhalt; die Kartendaten lädt Ihr iPhone danach direkt bei unserem
-    Auftragsverarbeiter. Haben Sie iCloud für Wallet aktiviert, gleicht Apple
-    die Karte nach Ihren eigenen iCloud-Einstellungen zwischen Ihren Geräten
-    ab. Apple Wallet kann die Karte in der Nähe unseres Geschäfts vorschlagen;
-    dieser Abgleich findet nur auf Ihrem Gerät statt, Ihr Standort wird nicht
-    an uns übermittelt. Für die Wallet-App selbst ist Apple eigenständig
-    verantwortlich (https://www.apple.com/legal/privacy/).
+    iPhone eine Geräte-Kennung und ein Push-Token bei unserem
+    Auftragsverarbeiter an. Ändert sich Ihr Stempelstand, senden wir über den
+    Apple Push Notification Service nur dieses Push-Token und ein
+    Aktualisierungssignal ohne Inhalt; die Kartendaten lädt Ihr iPhone danach
+    direkt bei unserem Auftragsverarbeiter. In der Karte ist der Standort
+    unseres Geschäfts hinterlegt, damit Apple Wallet sie in der Nähe
+    vorschlagen kann; Ihr Standort wird dabei nicht an uns übermittelt. Für die
+    Wallet-App und die Synchronisierung über iCloud ist Apple selbst
+    verantwortlich; Näheres in der Datenschutzerklärung von Apple:
+    https://www.apple.com/legal/privacy/
 
     Weitere Dienstleister unseres Auftragsverarbeiters:
     - Supabase Pte. Ltd., Singapur – Datenbank; die Daten liegen in einem
@@ -151,15 +146,13 @@ datenschutz:
     - Vercel Inc., USA – Hosting von karte.stempari.at und der Schnittstellen,
       ausgeführt in Frankfurt am Main. Für eine Übermittlung in die USA gelten
       das EU-US Data Privacy Framework bzw. EU-Standardvertragsklauseln.
-    - Resend, USA – Versand von Bestätigungscodes und Bestätigungs-E-Mails
-      über Server in der EU (Irland). Für eine Übermittlung in die USA gelten
-      das EU-US Data Privacy Framework bzw. EU-Standardvertragsklauseln.
+    - Resend, USA – Versand von Bestätigungscodes per E-Mail über Server in
+      der EU (Irland). Für eine Übermittlung in die USA gelten das EU-US Data
+      Privacy Framework bzw. EU-Standardvertragsklauseln.
     - Cloudflare, Inc., USA – Bot-Schutz (Turnstile) beim Absenden des
       Anmeldeformulars; dabei werden technische Merkmale Ihres Browsers
       geprüft. Für eine Übermittlung in die USA gilt das EU-US Data Privacy
       Framework.
-    - SitePilot, betrieben von Argjend Syla – Versand unseres Newsletters, nur
-      wenn Sie ihn bestellen.
     Unser Personal sieht beim Stempeln Ihren Namen und Ihren Kartenstand. Eine
     Weitergabe zu Werbezwecken anderer Unternehmen erfolgt nicht.
 

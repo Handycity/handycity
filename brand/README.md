@@ -47,6 +47,15 @@ gestochen scharf.
   Klagenfurt am Wörthersee.
 - **Anrede:** Die Karte duzt („Sammle 6 Stempel“, „dein Handy“), der
   Abschnitt „So funktioniert’s“ und die Website siezen. Einheitlich „Sie“.
+- **Newsletter:** Handycity verschickt (noch) keinen Newsletter. Die Rückseite
+  der Karte nennt unter „Meine Karten & Einstellungen“ trotzdem „Newsletter“.
+  Bitte ausblenden lassen, bis es einen gibt; erst dann kommt er auch in die
+  Datenschutzerklärung auf handycity.at.
+- **Supabase:** Die Datenbank betreibt Supabase Pte. Ltd. in Singapur. Bitte
+  bestätigen lassen, auf welcher Grundlage ein Zugriff aus Singapur erfolgt
+  (z. B. EU-Standardvertragsklauseln laut Anhang des
+  Auftragsverarbeitungsvertrags). Bis dahin nennt die Datenschutzerklärung
+  keine Grundlage.
 
 Nach jeder Änderung bei Stempari den Workflow „Owner Update Kundenkarte“
 starten, auch ohne Eingaben. Er übernimmt das neue Logo und prüft, ob Seite und
