@@ -53,7 +53,6 @@ kundenkarte:
       reward: Prämie
       remaining: Noch
   cta:
-    section: Mehr zur Kundenkarte
     join: Jetzt Karte holen
     terms: Teilnahmebedingungen
     selfService: Meine Karte verwalten

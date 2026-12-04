@@ -154,9 +154,16 @@ a redirect page.
   has no analytics (decision 7) and GitHub Pages exposes no logs. They are on
   the printed codes so that the URLs need not change once something can read
   them.
+- The homepage links to the page once, from the hero, below the two repair
+  buttons. The original brief also asked for a card section after the
+  Geräte-Retter-Prämie. It was built and removed on 2026-12-04 at the owner's
+  request: homepage visitors come for repairs, the card matters mostly in the
+  shop, and a second pointer to the same page made the card too prominent.
+  The card's FAQ questions (`topic: kundenkarte`) are only on this page.
 
 **Do not:** replace the page with a meta refresh, link print material to
-karte.stempari.at, or add the page to the sitemap exclusion filter.
+karte.stempari.at, add the page to the sitemap exclusion filter, or add a
+second card section to the homepage without the owner asking for it.
 
 ---
 

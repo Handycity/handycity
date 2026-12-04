@@ -625,8 +625,9 @@ Workflow:
 
 Damit aenderbar:
 
-- Ueberschrift und Einleitung der Kundenkarte auf der Startseite und auf
-  https://handycity.at/kundenkarte
+- Ueberschrift und Einleitung der Kundenkarte auf
+  https://handycity.at/kundenkarte (die Ueberschrift steht auch im Link oben
+  auf der Startseite, deshalb bitte kurz halten)
 - Praemie
 - Anzahl der Stempel bis zur Praemie
 - Stempelregeln

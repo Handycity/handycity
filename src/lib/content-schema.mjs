@@ -263,7 +263,6 @@ const kundenkarte = z.object({
     })
   }),
   cta: z.object({
-    section: nonEmpty('section'),
     join: nonEmpty('join'),
     terms: nonEmpty('terms'),
     selfService: nonEmpty('selfService')
