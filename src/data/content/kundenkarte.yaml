@@ -61,7 +61,7 @@ kundenkarte:
   selfServiceNote: Schon Kunde? Hier ändern Sie Ihre Angaben, tragen Ihren Geburtstag nach oder holen die Karte auf ein neues Handy.
   privacy:
     headline: Ihre Daten
-    text: Für Ihre Karte verarbeiten wir Name, E-Mail-Adresse, Kartennummer und den Verlauf Ihrer Stempel, freiwillig auch Ihren Geburtstag. Speichern Sie die Karte in Google Wallet, erhält Google Name, E-Mail-Adresse, Kartennummer, Stempelstand und Kartengestaltung. Liegt Ihre Karte 90 Tage in keiner Wallet, wird sie anonymisiert.
+    text: Verantwortlich für Ihre Daten ist Handycity. Name, E-Mail-Adresse, Kartennummer und der Verlauf Ihrer Stempel, freiwillig auch Ihr Geburtstag, werden auf der Plattform unseres Dienstleisters Stempari (Argjend Syla) gespeichert. Er verarbeitet sie nur in unserem Auftrag und nicht für eigene Zwecke. Speichern Sie die Karte in Google Wallet, erhält Google Name, E-Mail-Adresse, Kartennummer, Stempelstand und Kartengestaltung. Liegt Ihre Karte 90 Tage in keiner Wallet, wird sie anonymisiert.
     linkText: Alle Details in unserer Datenschutzerklärung
   page:
     title: Handycity Pass – die Kundenkarte von Handycity Klagenfurt

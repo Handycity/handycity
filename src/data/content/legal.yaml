@@ -35,7 +35,7 @@ impressum:
 datenschutz:
   headline: Datenschutzerklärung
   content: |
-    Stand: 03.12.2026
+    Stand: 04.12.2026
 
     1) Verantwortlicher
     Handycity A.K. GmbH
@@ -85,27 +85,33 @@ datenschutz:
     Verantwortlich für die Daten Ihrer Kundenkarte ist die Handycity A.K. GmbH
     (Kontakt siehe Punkt 1). Die technische Plattform betreibt in unserem
     Auftrag Argjend Syla (Stempari, stempari.at) als Auftragsverarbeiter nach
-    Art. 28 DSGVO. Er verarbeitet Ihre Daten nur nach unserer Weisung und auf
-    Grundlage eines Auftragsverarbeitungsvertrags mit uns.
+    Art. 28 DSGVO. Ihre Kartendaten werden daher auf seiner Plattform
+    gespeichert. Er verarbeitet sie nur nach unserer Weisung und nicht für
+    eigene Zwecke; Grundlage ist ein Auftragsverarbeitungsvertrag mit uns.
 
     Welche Daten wir verarbeiten:
-    - bei der Anmeldung Ihren Namen und Ihre E-Mail-Adresse, freiwillig Ihren
-      Geburtstag und, wenn Sie sie angeben, Ihre Telefonnummer;
+    - Ihren Namen und Ihre E-Mail-Adresse, freiwillig auch Ihren Geburtstag und
+      Ihre Telefonnummer, wenn Sie sie angeben;
     - den Nachweis Ihrer Einwilligung (Zeitpunkt, Wortlaut, aufgerufene Seite,
       Browsertyp);
     - Kartennummer, Stempelstand, den Verlauf Ihrer Stempel und Einlösungen mit
       Zeitpunkt sowie Ihren Empfehlungscode, wenn Sie Freunde einladen;
+    - wenn Sie die Karte auf ein weiteres Handy holen, einen Bestätigungscode
+      per E-Mail; gespeichert werden nur ein Prüfwert des Codes und Ihre
+      Eingaben bis zur Bestätigung, höchstens 15 Minuten lang;
     - auf karte.stempari.at ein technisch notwendiges Cookie („dc_session“), mit
-      dem Ihr Handy beim Stempeln per Antippen erkannt wird. Sichern Sie die
-      Karte mit Face ID oder Fingerabdruck, wird nur ein öffentlicher Schlüssel
-      (Passkey) gespeichert; Ihr Gesicht oder Fingerabdruck verlässt Ihr Gerät
-      nicht;
+      dem Ihr Handy beim Stempeln per Antippen erkannt wird; es gilt 400 Tage
+      ab der letzten Nutzung und lässt sich in Ihrem Browser löschen. Sichern
+      Sie die Karte mit Face ID oder Fingerabdruck, wird nur ein öffentlicher
+      Schlüssel (Passkey) gespeichert; Ihr Gesicht oder Fingerabdruck verlässt
+      Ihr Gerät nicht;
     - beim Aufruf von karte.stempari.at technische Protokolldaten (IP-Adresse,
       Zeitpunkt, aufgerufene Adresse, Browser) und Seitenaufrufe für eine
       Statistik ohne Cookies und ohne Profile.
 
     Zwecke und Rechtsgrundlagen: Wir führen Ihre Karte und schicken Ihnen
-    Mitteilungen zur Karte in Ihre Wallet auf Grundlage Ihrer Einwilligung
+    Mitteilungen zur Karte in Ihre Wallet, etwa zu Ihrem Stempelstand, zu
+    Aktionen und als Erinnerung, auf Grundlage Ihrer Einwilligung
     (Art. 6 Abs. 1 lit. a DSGVO), die Sie bei der Anmeldung erteilen; das gilt
     auch für den freiwilligen Geburtstagsstempel. Sicherheit, Bot-Schutz,
     Protokolle und die Statistik beruhen auf unserem berechtigten Interesse an
@@ -136,12 +142,12 @@ datenschutz:
     die Karte nach Ihren eigenen iCloud-Einstellungen zwischen Ihren Geräten
     ab. Apple Wallet kann die Karte in der Nähe unseres Geschäfts vorschlagen;
     dieser Abgleich findet nur auf Ihrem Gerät statt, Ihr Standort wird nicht
-    an uns übermittelt.
+    an uns übermittelt. Für die Wallet-App selbst ist Apple eigenständig
+    verantwortlich (https://www.apple.com/legal/privacy/).
 
     Weitere Dienstleister unseres Auftragsverarbeiters:
     - Supabase Pte. Ltd., Singapur – Datenbank; die Daten liegen in einem
-      Rechenzentrum in Frankfurt am Main. Für einen Zugriff aus Singapur
-      gelten EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).
+      Rechenzentrum in Frankfurt am Main.
     - Vercel Inc., USA – Hosting von karte.stempari.at und der Schnittstellen,
       ausgeführt in Frankfurt am Main. Für eine Übermittlung in die USA gelten
       das EU-US Data Privacy Framework bzw. EU-Standardvertragsklauseln.
