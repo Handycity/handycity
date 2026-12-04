@@ -641,6 +641,11 @@ Hier koennen Sie beliebig Fragen ergaenzen.
 
 Einfach einen Block kopieren und anpassen.
 
+Fragen ohne `topic` erscheinen auf der Startseite. Fragen mit
+`topic: kundenkarte` erscheinen nur auf `/kundenkarte`, dort mit eigenem
+FAQPage-Markup. Steht in einer solchen Antwort das Wort
+„Datenschutzerklärung“, wird es dort automatisch zum Link.
+
 ### 5.18 Kontaktformular
 
 Pfad:

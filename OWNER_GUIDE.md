@@ -480,6 +480,12 @@ Beispiele:
   - `action`: `remove`
   - `question`: `Bietet ihr Express-Service?`
 
+Fragen zur Kundenkarte stehen nur auf `/kundenkarte`, nicht auf der
+Startseite. Beim Aktualisieren bleibt eine solche Frage dort, solange der
+Fragetext genau gleich bleibt. Eine neue Frage aus diesem Workflow erscheint
+auf der Startseite; neue Kundenkarten-Fragen bitte direkt in
+`src/data/content/faq.yaml` mit `topic: kundenkarte` anlegen (siehe 6.8).
+
 --------------------------------------------------
 ### 5.7 Owner Update Willhaben Offer
 --------------------------------------------------
@@ -940,6 +946,15 @@ Beispiel fuer neue Frage:
 ```yaml
     - question: "Repariert ihr auch Tablets?"
       answer: "Ja, wir reparieren Smartphones und Tablets vieler gaengiger Marken."
+```
+
+Fragen ohne `topic` erscheinen auf der Startseite. Fragen mit
+`topic: kundenkarte` erscheinen nur auf `/kundenkarte`:
+
+```yaml
+    - question: "Wer bekommt meine Daten?"
+      answer: "..."
+      topic: kundenkarte
 ```
 
 --------------------------------------------------

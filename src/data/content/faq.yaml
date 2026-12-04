@@ -30,5 +30,8 @@ faq:
       answer: Ihre Stempel bleiben zunächst erhalten. Legen Sie die Karte innerhalb von 90 Tagen wieder in eine Wallet, zum Beispiel über „Meine Karten & Einstellungen“, ist alles wie vorher. Liegt die Karte 90 Tage in keiner Wallet, wird sie automatisch anonymisiert und die gesammelten Stempel verfallen. Möchten Sie, dass wir Ihre Daten sofort löschen, genügt eine kurze Nachricht an uns – die Kontaktdaten finden Sie im Impressum.
       topic: kundenkarte
     - question: Welche Daten speichert die Kundenkarte?
-      answer: Ihren Namen, Ihre E-Mail-Adresse, die Kartennummer und den Verlauf Ihrer Stempel, Ihren Geburtstag nur, wenn Sie ihn angeben. Gespeichert wird das auf der Plattform unseres Kartenanbieters Stempari, der die Daten nur in unserem Auftrag verarbeitet. Speichern Sie die Karte in Google Wallet, erhält Google Name, E-Mail-Adresse, Kartennummer, Stempelstand und Kartengestaltung. Alle Details finden Sie in unserer Datenschutzerklärung.
+      answer: Ihren Namen, Ihre E-Mail-Adresse, die Kartennummer und den Verlauf Ihrer Stempel, Ihren Geburtstag nur, wenn Sie ihn angeben. Verantwortlich für diese Daten ist Handycity. Alle Details finden Sie in unserer Datenschutzerklärung.
+      topic: kundenkarte
+    - question: Wer bekommt meine Daten?
+      answer: Ihre Daten werden auf der Plattform unseres Kartenanbieters Stempari gespeichert, der sie nur in unserem Auftrag und nicht für eigene Zwecke verarbeitet. Speichern Sie die Karte in Google Wallet, erhält Google Name, E-Mail-Adresse, Kartennummer, Stempelstand und Kartengestaltung. Bei Apple Wallet erhält Apple nur ein Signal, dass sich Ihre Karte geändert hat. Für Werbung anderer Unternehmen geben wir Ihre Daten nicht weiter.
       topic: kundenkarte

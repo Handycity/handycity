@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import { loadContentSync } from '../lib/content-store.mjs';
-import type { Content } from '../lib/content-types';
+import type { Content, FaqItem } from '../lib/content-types';
 import { summarizeRules } from '../lib/kundenkarte.mjs';
 
 interface Props {
@@ -11,8 +11,9 @@ interface Props {
   path?: string;
   /** Only the homepage shows the hero image; elsewhere the preload fetches a picture nobody sees. */
   preloadHero?: boolean;
-  /** FAQPage markup has to describe questions shown on the same page. */
-  faqSchema?: boolean;
+  /** The questions this page shows. FAQPage markup has to describe exactly
+   *  those, so each page passes its own; none means no markup. */
+  faqItems?: FaqItem[];
   /** Pages without Alpine components should not download it. */
   alpine?: boolean;
 }
@@ -34,7 +35,7 @@ const {
   description = site.description,
   path,
   preloadHero = true,
-  faqSchema = true,
+  faqItems = [],
   alpine = true
 } = Astro.props;
 // Query strings (?src=schaufenster) never reach the canonical: every entry
@@ -95,7 +96,7 @@ const schemaLocalBusiness = {
 const schemaFAQ = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "mainEntity": content.faq.items.map((item: any) => ({
+  "mainEntity": faqItems.map((item) => ({
     "@type": "Question",
     "name": item.question,
     "acceptedAnswer": {
@@ -139,7 +140,7 @@ const schemaFAQ = {
 
   <!-- Schema.org -->
   <script type="application/ld+json" set:html={JSON.stringify(schemaLocalBusiness)} />
-  {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(schemaFAQ)} />}
+  {faqItems.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(schemaFAQ)} />}
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />

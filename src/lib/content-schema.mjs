@@ -270,11 +270,6 @@ const kundenkarte = z.object({
   }),
   joinNote: nonEmpty('joinNote'),
   selfServiceNote: nonEmpty('selfServiceNote'),
-  privacy: z.object({
-    headline: nonEmpty('headline'),
-    text: nonEmpty('text'),
-    linkText: nonEmpty('linkText')
-  }),
   page: z.object({
     title: nonEmpty('title'),
     description: nonEmpty('description'),

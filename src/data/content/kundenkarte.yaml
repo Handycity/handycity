@@ -57,12 +57,8 @@ kundenkarte:
     join: Jetzt Karte holen
     terms: Teilnahmebedingungen
     selfService: Meine Karte verwalten
-  joinNote: Die Anmeldung läuft auf der Plattform unseres Dienstleisters Stempari. Verantwortlich für Ihre Daten bleibt Handycity.
+  joinNote: Die Anmeldung läuft auf der Plattform unseres Dienstleisters Stempari.
   selfServiceNote: Schon Kunde? Hier ändern Sie Ihre Angaben, tragen Ihren Geburtstag nach oder holen die Karte auf ein neues Handy.
-  privacy:
-    headline: Ihre Daten
-    text: Verantwortlich für Ihre Daten ist Handycity. Name, E-Mail-Adresse, Kartennummer und der Verlauf Ihrer Stempel, freiwillig auch Ihr Geburtstag, werden auf der Plattform unseres Dienstleisters Stempari (Argjend Syla) gespeichert. Er verarbeitet sie nur in unserem Auftrag und nicht für eigene Zwecke. Speichern Sie die Karte in Google Wallet, erhält Google Name, E-Mail-Adresse, Kartennummer, Stempelstand und Kartengestaltung. Liegt Ihre Karte 90 Tage in keiner Wallet, wird sie anonymisiert.
-    linkText: Alle Details in unserer Datenschutzerklärung
   page:
     title: Handycity Pass – die Kundenkarte von Handycity Klagenfurt
     description: Stempel sammeln bei jedem Einkauf und eine Prämie abholen – die Kundenkarte von Handycity Klagenfurt für Apple Wallet und Google Wallet, ohne eigene App.

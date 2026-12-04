@@ -49,8 +49,12 @@ const reviewsData = liveReviews
 // duplicated devices, bare prices and typos. It is now folded into
 // calculator.prices by scripts/normalize-calculator-prices.mjs, so the content
 // store is the single validated source and this page just reads it.
+
+// Questions with a topic belong to a page of their own (the loyalty card's
+// are on /kundenkarte); the homepage FAQ keeps to repairs.
+const homepageFaq = { ...content.faq, items: content.faq.items.filter((item) => !item.topic) };
 ---
-<Layout>
+<Layout faqItems={homepageFaq.items}>
   <Header company={content.company} />
   <main id="main">
     <Hero hero={content.hero} company={content.company} hours={content.hours} kundenkarte={content.kundenkarte} />
@@ -65,7 +69,7 @@ const reviewsData = liveReviews
     <Trust trust={content.trust} />
     <WillhabenShop willhaben={content.willhaben} />
     <GoogleReviews reviews={reviewsData} />
-    <FAQ faq={content.faq} />
+    <FAQ faq={homepageFaq} />
     <Contact contact={content.contact} company={content.company} hours={content.hours} />
     <Location company={content.company} hours={content.hours} location={content.location} />
     <Brands brands={content.brands} />
