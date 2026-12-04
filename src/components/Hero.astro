@@ -1,5 +1,6 @@
 ---
 import { formatHoursLine } from '../lib/hours.mjs';
+import type { Kundenkarte } from '../lib/content-types';
 
 interface HeroProps {
   kicker: string;
@@ -34,9 +35,10 @@ interface Props {
   hero: HeroProps;
   company: CompanyProps;
   hours: HoursItem[];
+  kundenkarte: Pick<Kundenkarte, 'programName' | 'headline'>;
 }
 
-const { hero, company, hours } = Astro.props;
+const { hero, company, hours, kundenkarte } = Astro.props;
 const hoursLine = formatHoursLine(hours);
 
 const telHref = `tel:${company.phone.replace(/\s/g, '')}`;
@@ -82,6 +84,25 @@ const ctaSecondaryHref = resolveHref(hero.ctaSecondary.href);
           {hero.ctaSecondary.text}
         </a>
       </div>
+
+      {/* The loyalty card's way in from the top of the page: a link below the
+          two calls to action, not a third button beside them, because the
+          hero sells repairs. Its words are the card's own name and headline,
+          so the owner workflow changes them here too. No aria-label: the
+          visible text is the accessible name. */}
+      <a
+        href={`${import.meta.env.BASE_URL}kundenkarte`}
+        class="mt-5 inline-flex max-w-full items-center gap-3 rounded-2xl border border-white/30 bg-white/15 py-2.5 pl-2.5 pr-4 text-left shadow-lg shadow-black/25 transition hover:-translate-y-0.5 hover:border-white/45 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white shadow-md shadow-brand/40" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+        </span>
+        <span class="min-w-0">
+          <span class="block text-sm font-semibold text-white">{kundenkarte.programName}</span>
+          <span class="block text-sm text-white/80">{kundenkarte.headline}</span>
+        </span>
+        <svg xmlns="http://www.w3.org/2000/svg" class="ml-1 h-4 w-4 shrink-0 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
 
       <div class="mt-8 flex flex-wrap gap-3">
         {hero.trustBadges.map((badge) => (
