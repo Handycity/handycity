@@ -54,9 +54,9 @@ const reviewsData = liveReviews
 const homepageFaq = { ...content.faq, items: content.faq.items.filter((item) => !item.topic) };
 ---
 <Layout faqItems={homepageFaq.items}>
-  <Header company={content.company} />
+  <Header company={content.company} cardLabel={content.kundenkarte.navLabel} />
   <main id="main">
-    <Hero hero={content.hero} company={content.company} hours={content.hours} kundenkarte={content.kundenkarte} />
+    <Hero hero={content.hero} company={content.company} hours={content.hours} />
     <TrustBar trustBar={content.trustBar} reviews={reviewsData} />
 
     <ServicesHub services={content.services} willhaben={content.willhaben} />
@@ -72,5 +72,5 @@ const homepageFaq = { ...content.faq, items: content.faq.items.filter((item) => 
     <Location company={content.company} hours={content.hours} location={content.location} />
     <Brands brands={content.brands} />
   </main>
-  <Footer company={content.company} social={content.social} />
+  <Footer company={content.company} social={content.social} cardLabel={content.kundenkarte.navLabel} />
 </Layout>

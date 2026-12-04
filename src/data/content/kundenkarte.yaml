@@ -8,8 +8,20 @@
 kundenkarte:
   programName: Handycity Pass
   kicker: Kundenkarte
+  navLabel: Kundenkarte
   headline: Stempel sammeln, Prämie abholen
   intro: Mit dem Handycity Pass sammeln Sie bei jedem Einkauf Stempel – direkt in Apple Wallet auf dem iPhone oder in Google Wallet auf Android. Eine eigene Handycity-App brauchen Sie dafür nicht.
+  highlights:
+    - Kostenlos anmelden
+    - Ohne eigene App
+    - Für Apple Wallet und Google Wallet
+  requirements:
+    headline: Das brauchen Sie
+    items:
+      - Ihren Namen und Ihre E-Mail-Adresse
+      - ein Handy mit Apple Wallet oder Google Wallet
+  bonusHeadline: Extra-Stempel
+  closingHeadline: Bereit für Ihren ersten Stempel?
   stampsRequired: 6
   reward: Panzerglas oder Hülle gratis
   rulesHeadline: So sammeln Sie Stempel

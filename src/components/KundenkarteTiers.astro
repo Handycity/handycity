@@ -1,0 +1,40 @@
+---
+import type { Kundenkarte } from '../lib/content-types';
+import { formatEuro, stampCount } from '../lib/kundenkarte.mjs';
+
+interface Props {
+  data: Kundenkarte;
+}
+
+const { data } = Astro.props;
+const { wording } = data;
+---
+{/* The rules as a row of cards that reads left to right, spend → stamps →
+    reward, the way pricing tiers are laid out: the amount is the large text
+    because that is what a customer compares at the till. The stamp dots
+    repeat the count for sighted readers only; the words carry it for
+    everyone. auto-fit keeps the row intact if the owner adds a rule. */}
+<ul class="grid gap-4 grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+  {data.stampRules.map((rule) => (
+    <li class="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <span class="text-sm font-medium text-slate-600">{wording.purchase}</span>
+      <span class="mb-6 mt-1 text-3xl font-bold tracking-tight text-ink">{rule.comparison} {formatEuro(rule.amount)}</span>
+      <span class="mt-auto flex items-center gap-2 border-t border-slate-100 pt-4">
+        <span class="flex gap-1" aria-hidden="true">
+          {Array.from({ length: rule.stamps }).map(() => (
+            <span class="h-5 w-5 rounded-full bg-brand ring-2 ring-brand/20"></span>
+          ))}
+        </span>
+        <span class="font-semibold text-brand">{stampCount(rule.stamps, wording)}</span>
+      </span>
+    </li>
+  ))}
+  <li class="flex flex-col rounded-2xl bg-brand p-6 text-white shadow-lg shadow-brand/25">
+    <span class="text-sm font-medium text-white/85">{data.card.labels.reward}</span>
+    <span class="mb-6 mt-1 text-2xl font-bold leading-snug">{data.reward}</span>
+    <span class="mt-auto flex items-center gap-2 border-t border-white/20 pt-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+      <span class="font-semibold">{stampCount(data.stampsRequired, wording)}</span>
+    </span>
+  </li>
+</ul>

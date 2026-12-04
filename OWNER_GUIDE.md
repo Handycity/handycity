@@ -626,8 +626,7 @@ Workflow:
 Damit aenderbar:
 
 - Ueberschrift und Einleitung der Kundenkarte auf
-  https://handycity.at/kundenkarte (die Ueberschrift steht auch im Link oben
-  auf der Startseite, deshalb bitte kurz halten)
+  https://handycity.at/kundenkarte
 - Praemie
 - Anzahl der Stempel bis zur Praemie
 - Stempelregeln
@@ -957,6 +956,32 @@ Fragen ohne `topic` erscheinen auf der Startseite. Fragen mit
       answer: "..."
       topic: kundenkarte
 ```
+
+--------------------------------------------------
+### 6.9 Kundenkarte: weitere Seitentexte
+--------------------------------------------------
+
+Datei: `src/data/content/kundenkarte.yaml`. Praemie, Stempelregeln,
+Ueberschrift und Einleitung bitte ueber den Workflow aus 5.11 aendern. Diese
+Texte koennen direkt hier geaendert werden:
+
+```yaml
+  navLabel: Kundenkarte            # Link im Menue und in der Fusszeile der Startseite
+  highlights:                      # 1 bis 4 kurze Punkte unter der Einleitung
+    - Kostenlos anmelden           # der erste steht am Handy auch in der Leiste unten
+    - Ohne eigene App
+  requirements:
+    headline: Das brauchen Sie
+    items:
+      - Ihren Namen und Ihre E-Mail-Adresse
+  bonusHeadline: Extra-Stempel
+  closingHeadline: Bereit für Ihren ersten Stempel?
+```
+
+Auch hier keine Zahlen wie „6 Stempel“ oder „25 €“ in den Texten: die Seite
+zeigt sie aus den Regeln. `npm run content:validate` lehnt solche Texte ab.
+Den ersten Punkt unter `highlights` kurz halten (etwa 25 Zeichen), sonst
+wird er am Handy abgeschnitten.
 
 --------------------------------------------------
 ### 6.10 Impressum / Datenschutz

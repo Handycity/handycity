@@ -225,8 +225,16 @@ const httpsUrl = z
 const kundenkarte = z.object({
   programName: nonEmpty('programName'),
   kicker: nonEmpty('kicker'),
+  navLabel: nonEmpty('navLabel'),
   headline: nonEmpty('headline'),
   intro: nonEmpty('intro'),
+  highlights: z.array(nonEmpty('highlight')).min(1).max(4),
+  requirements: z.object({
+    headline: nonEmpty('headline'),
+    items: z.array(nonEmpty('item')).min(1)
+  }),
+  bonusHeadline: nonEmpty('bonusHeadline'),
+  closingHeadline: nonEmpty('closingHeadline'),
   stampsRequired: stampCount,
   reward: nonEmpty('reward'),
   rulesHeadline: nonEmpty('rulesHeadline'),
@@ -294,6 +302,9 @@ const kundenkarte = z.object({
 const KUNDENKARTE_PROSE_FIELDS = [
   ['headline'],
   ['intro'],
+  ['closingHeadline'],
+  ['bonusHeadline'],
+  ['requirements', 'headline'],
   ['joinNote'],
   ['selfServiceNote'],
   ['page', 'title'],
@@ -306,6 +317,8 @@ function checkKundenkarte(content, ctx) {
 
   const prose = [
     ...KUNDENKARTE_PROSE_FIELDS.map((path) => [path, path.reduce((node, key) => node[key], card)]),
+    ...card.highlights.map((text, index) => [['highlights', index], text]),
+    ...card.requirements.items.map((text, index) => [['requirements', 'items', index], text]),
     ...card.bonusRules.map((rule, index) => [['bonusRules', index, 'note'], rule.note]),
     ...card.steps.map((step, index) => [['steps', index, 'description'], step.description])
   ];

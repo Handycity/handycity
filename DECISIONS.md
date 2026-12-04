@@ -154,8 +154,11 @@ a redirect page.
   has no analytics (decision 7) and GitHub Pages exposes no logs. They are on
   the printed codes so that the URLs need not change once something can read
   them.
-- The homepage links to the page once, from the hero, below the two repair
-  buttons. The original brief also asked for a card section after the
+- The homepage reaches the page from the main navigation (a pill-shaped
+  link after "Kontakt", also in the phone menu) and from the footer, the
+  way retail loyalty programmes are linked: always reachable, never in the
+  way of the repair calls to action. The hero stays about repairs. The
+  original brief also asked for a card section after the
   Geräte-Retter-Prämie. It was built and removed on 2026-12-04 at the owner's
   request: homepage visitors come for repairs, the card matters mostly in the
   shop, and a second pointer to the same page made the card too prominent.
@@ -163,7 +166,7 @@ a redirect page.
 
 **Do not:** replace the page with a meta refresh, link print material to
 karte.stempari.at, add the page to the sitemap exclusion filter, or add a
-second card section to the homepage without the owner asking for it.
+card section to the homepage without the owner asking for it.
 
 ---
 
@@ -187,3 +190,42 @@ second card section to the homepage without the owner asking for it.
 the owner changes the label colour in the Stempari dashboard (see
 `brand/README.md`). Until then `npm run stempari:check` prints a warning. It is
 a warning and not a failure because a colour cannot mislead a customer.
+
+---
+
+## 11. Loyalty card page layout: a start page
+
+**Date:** 2026-12-04
+**Choice:** `/kundenkarte` follows the GOV.UK Design System's "Start using a
+service" pattern: what the card is, what you need, one start button, and
+the detail below. The detail comes in the order most retail loyalty pages
+use: what you get, how it works, questions, then the button again.
+**Alternatives considered:** a long explanatory page with the button at the
+end; a homepage section instead of a page (decision 9).
+
+**Rationale:**
+- The page hands the visitor on to another service, which is the case the
+  start page pattern is for. "Das brauchen Sie" (name, e-mail, a phone with
+  Apple Wallet or Google Wallet) answers the question that stops people
+  before they tap.
+- The stamp rules are cards that read spend → stamps → reward, like the
+  tiered reward display of programmes such as Starbucks Rewards. The amount
+  is the large text because that is what a customer compares at the till.
+- On phones a start button stays at the bottom of the screen while the
+  visitor reads, the persistent call to action of mobile product pages. It
+  hides while another start button is on screen, so the same button is
+  never shown twice, and it is `inert` while hidden. Without JavaScript it
+  stays.
+- WCAG 2.2: `scroll-padding-bottom` keeps a focused element from scrolling
+  under that bar (2.4.11 Focus Not Obscured). Every control meets 2.5.8
+  Target Size, by size or by spacing; the start buttons are 48 px tall.
+- The site header now starts its desktop navigation at 1024 px: with eight
+  items it wrapped between 768 and 1023 px. From 1024 to 1279 px the phone
+  button shows only its icon, with the number as its accessible name, so
+  the navigation stays visible instead of moving behind a menu button.
+  Hidden navigation on desktop is found less often (Nielsen Norman Group,
+  2016).
+- The FAQ is native `<details>`, so the answers open with JavaScript off.
+
+**Do not:** add a timed or automatic forward to the signup, show the start
+button twice on one screen, or remove `inert` from the hidden phone bar.

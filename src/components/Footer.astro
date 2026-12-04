@@ -9,8 +9,9 @@ interface Props {
     address: { street: string; city: string; zip: string };
   };
   social: Record<string, string>;
+  cardLabel: string;
 }
-const { company, social } = Astro.props;
+const { company, social, cardLabel } = Astro.props;
 const year = new Date().getFullYear();
 ---
 <footer class="bg-brand-dark text-white">
@@ -36,6 +37,7 @@ const year = new Date().getFullYear();
           <a href="#services" class="hover:text-white transition-colors block">Services</a>
           <a href="#geraete-retter-praemie" class="hover:text-white transition-colors block">Geräte-Retter-Prämie</a>
           <a href="#handy-kaufen" class="hover:text-white transition-colors block">Angebote</a>
+          <a href={`${import.meta.env.BASE_URL}kundenkarte`} class="hover:text-white transition-colors block">{cardLabel}</a>
           <a href="#faq" class="hover:text-white transition-colors block">FAQ</a>
           <a href="#standort" class="hover:text-white transition-colors block">Standort</a>
           <a href="#kontakt" class="hover:text-white transition-colors block">Kontakt</a>

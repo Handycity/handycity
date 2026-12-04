@@ -31,9 +31,10 @@ import Layout from '../layouts/Layout.astro';
 import SubpageHeader from '../components/SubpageHeader.astro';
 import SubpageFooter from '../components/SubpageFooter.astro';
 import KundenkartePreview from '../components/KundenkartePreview.astro';
-import KundenkarteRules from '../components/KundenkarteRules.astro';
+import KundenkarteTiers from '../components/KundenkarteTiers.astro';
 import { loadContentSync } from '../lib/content-store.mjs';
 import type { Content } from '../lib/content-types';
+import { stampCount } from '../lib/kundenkarte.mjs';
 
 const content = loadContentSync() as Content;
 const { kundenkarte: data, company, faq } = content;
@@ -41,7 +42,13 @@ const joinHost = new URL(data.links.join).host;
 // Only this page shows the card's questions; the homepage FAQ keeps to repairs.
 const questions = faq.items.filter((item) => item.topic === data.page.faqTopic);
 const PRIVACY_POLICY = 'Datenschutzerklärung';
+const externalIcon = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>';
 ---
+{/* Layout follows the GOV.UK "start page" pattern for a page that hands the
+    visitor on to another service: what it is, what you need, one start
+    button, then the detail below for those who want it. The order of the
+    detail is the one most retail loyalty pages share: what you get, how it
+    works, questions. */}
 <Layout
   title={data.page.title}
   description={data.page.description}
@@ -52,64 +59,134 @@ const PRIVACY_POLICY = 'Datenschutzerklärung';
 >
   <SubpageHeader width="max-w-5xl" />
 
-  <main id="main" class="mx-auto max-w-5xl px-4 py-12 md:py-16">
-    <div class="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-      <div>
-        <p class="mb-3 text-sm font-semibold uppercase tracking-wider text-brand">{data.kicker} · {data.programName}</p>
-        <h1 class="mb-4 text-3xl font-bold text-brand md:text-4xl">{data.headline}</h1>
-        <p class="mb-8 text-lg text-slate-600">{data.intro}</p>
+  <main id="main">
+    <section class="relative overflow-hidden border-b border-slate-200 bg-slate-50" aria-labelledby="kk-title">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(60rem_30rem_at_85%_10%,rgba(156,20,29,0.10),transparent_60%)]" aria-hidden="true"></div>
+      <div class="relative mx-auto grid max-w-5xl items-center gap-12 px-4 py-12 md:py-16 lg:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <p class="mb-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand shadow-sm ring-1 ring-brand/15">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            {data.kicker} · {data.programName}
+          </p>
+          <h1 id="kk-title" class="text-4xl font-bold tracking-tight text-ink md:text-5xl">{data.headline}</h1>
+          <p class="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">{data.intro}</p>
 
-        <a
-          href={data.links.join}
-          class="inline-flex items-center gap-2 rounded-lg bg-brand px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        >
-          {data.cta.join}
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        </a>
-        <p class="mt-3 max-w-md text-sm text-slate-600">
-          {/* Explicit space: compressHTML drops whitespace between an expression and an element. */}
-          {data.joinNote}{' '}<span class="whitespace-nowrap">({joinHost})</span>
-        </p>
+          <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-slate-700">
+            {data.highlights.map((text) => (
+              <li class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-green" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                {text}
+              </li>
+            ))}
+          </ul>
+
+          <div class="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <a
+              href={data.links.join}
+              data-join-cta
+              class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand px-7 py-3.5 text-lg font-semibold text-white shadow-lg shadow-brand/25 transition hover:-translate-y-0.5 hover:bg-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            >
+              {data.cta.join}
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={externalIcon} />
+            </a>
+            <a href="#ablauf" class="inline-flex min-h-6 items-center gap-1 py-2 font-semibold text-slate-700 underline-offset-4 hover:text-brand hover:underline">
+              {data.stepsHeadline}
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+            </a>
+          </div>
+          <p class="mt-3 max-w-md text-sm text-slate-600">
+            {/* Explicit space: compressHTML drops whitespace between an expression and an element. */}
+            {data.joinNote}{' '}<span class="whitespace-nowrap">({joinHost})</span>
+          </p>
+
+          <div class="mt-8 max-w-md rounded-xl border border-slate-200 bg-white p-5">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">{data.requirements.headline}</h2>
+            <ul class="mt-3 space-y-2 text-slate-700">
+              {data.requirements.items.map((item) => (
+                <li class="flex gap-3">
+                  <span class="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden="true"></span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div class="relative mx-auto w-full max-w-sm">
+          {/* A second card fanned out behind the preview: the stack reads as
+              "a card", not as a picture of a phone or of either wallet. */}
+          <div class="absolute inset-x-0 top-0 bottom-10 rotate-6 rounded-2xl bg-brand/15" aria-hidden="true"></div>
+          <div class="relative">
+            <KundenkartePreview data={data} />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-5xl px-4 py-16 md:py-20" aria-labelledby="regeln">
+      <h2 id="regeln" class="text-3xl font-bold tracking-tight text-ink">{data.rulesHeadline}</h2>
+      <div class="mt-8">
+        <KundenkarteTiers data={data} />
       </div>
 
-      <KundenkartePreview data={data} />
-    </div>
+      {data.bonusRules.length > 0 && (
+        <div class="mt-10">
+          <h3 class="text-lg font-semibold text-ink">{data.bonusHeadline}</h3>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+            {data.bonusRules.map((rule) => (
+              <li class="flex gap-4 rounded-xl border border-slate-200 bg-white p-4">
+                <span class="flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 px-2 font-bold text-brand" aria-hidden="true">+{rule.stamps}</span>
+                <span>
+                  <span class="block font-semibold text-ink">{rule.label}: +{stampCount(rule.stamps, data.wording)}</span>
+                  <span class="mt-1 block text-sm text-slate-600">{rule.note}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
-    <div class="mt-16 grid gap-12 md:grid-cols-2">
-      <section aria-labelledby="regeln">
-        <h2 id="regeln" class="mb-4 text-2xl font-bold text-brand">{data.rulesHeadline}</h2>
-        <KundenkarteRules data={data} />
-        <p class="mt-3 text-sm">
-          <a href={data.links.terms} class="font-medium text-brand underline underline-offset-4 hover:text-brand-light">{data.cta.terms}</a>
-        </p>
-      </section>
+      <p class="mt-6 text-sm">
+        <a href={data.links.terms} class="font-medium text-brand underline underline-offset-4 hover:text-brand-light">{data.cta.terms}</a>
+      </p>
+    </section>
 
-      <section aria-labelledby="ablauf">
-        <h2 id="ablauf" class="mb-4 text-2xl font-bold text-brand">{data.stepsHeadline}</h2>
-        <ol class="space-y-5">
-          {data.steps.map((step) => (
-            <li class="flex gap-4">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand font-bold text-white" aria-hidden="true">{step.step}</span>
-              <div>
-                <h3 class="font-semibold text-slate-800">{step.title}</h3>
-                <p class="text-slate-600">{step.description}</p>
+    <section id="ablauf" class="border-y border-slate-200 bg-slate-50" aria-labelledby="ablauf-titel">
+      <div class="mx-auto max-w-5xl px-4 py-16 md:py-20">
+        <h2 id="ablauf-titel" class="text-3xl font-bold tracking-tight text-ink">{data.stepsHeadline}</h2>
+        {/* A stepper: numbered markers joined by a line, across on wide
+            screens and down on narrow ones. The line is decoration; the
+            ordered list carries the sequence. */}
+        <ol class="mt-10 grid gap-8 md:grid-cols-3 md:gap-6">
+          {data.steps.map((step, index) => (
+            <li class="relative flex gap-5 md:block">
+              {index < data.steps.length - 1 && (
+                <span class="absolute left-5 top-12 -bottom-8 w-px bg-brand/25 md:left-14 md:right-0 md:top-5 md:bottom-auto md:h-px md:w-auto" aria-hidden="true"></span>
+              )}
+              <span class="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand font-bold text-white ring-8 ring-slate-50" aria-hidden="true">{step.step}</span>
+              <div class="md:mt-5">
+                <h3 class="font-semibold text-ink">{step.title}</h3>
+                <p class="mt-1 text-slate-600">{step.description}</p>
               </div>
             </li>
           ))}
         </ol>
-      </section>
-    </div>
+      </div>
+    </section>
 
     {questions.length > 0 && (
-      <section aria-labelledby="fragen" class="mt-16">
-        <h2 id="fragen" class="mb-6 text-2xl font-bold text-brand">{data.page.faqHeadline}</h2>
+      <section class="mx-auto max-w-3xl px-4 py-16 md:py-20" aria-labelledby="fragen">
+        <h2 id="fragen" class="text-3xl font-bold tracking-tight text-ink">{data.page.faqHeadline}</h2>
         {/* <details> needs no script, so the answers open with JavaScript off. */}
-        <div class="space-y-3">
+        <div class="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
           {questions.map((item) => (
-            <details class="group rounded-xl border border-slate-200 bg-white">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-6 py-4 font-semibold text-slate-800 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+            <details class="group">
+              <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-semibold text-ink hover:text-brand focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
                 {item.question}
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="relative h-4 w-4 shrink-0 text-brand" aria-hidden="true">
+                  <span class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded bg-current"></span>
+                  <span class="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded bg-current transition-transform group-open:scale-y-0 motion-reduce:transition-none"></span>
+                </span>
               </summary>
               <p class="px-6 pb-5 leading-7 text-slate-600">
                 {/* The data questions point to the privacy policy by name; the
@@ -129,20 +206,88 @@ const PRIVACY_POLICY = 'Datenschutzerklärung';
       </section>
     )}
 
-    <div class="mt-16 text-center">
-      <a
-        href={data.links.join}
-        class="inline-flex items-center gap-2 rounded-lg bg-brand px-7 py-3.5 text-lg font-semibold text-white transition-colors hover:bg-brand-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-      >
-        {data.cta.join}
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-      </a>
-      <p class="mx-auto mt-6 max-w-md text-sm text-slate-600">
-        {data.selfServiceNote}{' '}
-        <a href={data.links.selfService} class="font-medium text-brand underline underline-offset-4 hover:text-brand-light">{data.cta.selfService}</a>
-      </p>
-    </div>
+    <section class="bg-brand-dark text-white" aria-labelledby="los">
+      <div class="mx-auto max-w-5xl px-4 py-16 text-center md:py-20">
+        <h2 id="los" class="text-3xl font-bold tracking-tight">{data.closingHeadline}</h2>
+        <p class="mx-auto mt-3 max-w-xl text-white/85">{stampCount(data.stampsRequired, data.wording)}: {data.reward}</p>
+        <a
+          href={data.links.join}
+          data-join-cta
+          class="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-lg font-semibold text-brand shadow-lg shadow-black/20 transition hover:-translate-y-0.5 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+        >
+          {data.cta.join}
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={externalIcon} />
+        </a>
+        <p class="mx-auto mt-8 max-w-md text-sm text-white/85">
+          {data.selfServiceNote}{' '}
+          <a href={data.links.selfService} class="font-semibold text-white underline underline-offset-4 hover:text-white/80">{data.cta.selfService}</a>
+        </p>
+      </div>
+    </section>
   </main>
 
   <SubpageFooter legalName={company.legalName} width="max-w-5xl" />
+
+  {/* Phones only: the start button stays in reach while the visitor reads
+      on, the persistent call to action of mobile checkouts. It steps aside
+      while another start button is on screen, so the same button is never
+      shown twice. Without JavaScript it simply stays. Its second line is
+      the first highlight, because the reward was cut off at 375 px. A
+      spacer keeps it off the footer, and scroll-padding-bottom (below)
+      keeps a focused element from scrolling underneath it (WCAG 2.2,
+      2.4.11). */}
+  <div class="h-24 bg-slate-50 md:hidden" aria-hidden="true"></div>
+  <div
+    id="kk-sticky"
+    data-hidden
+    class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur transition-transform duration-200 data-[hidden]:translate-y-full motion-reduce:transition-none md:hidden"
+  >
+    <div class="flex items-center gap-3">
+      <p class="min-w-0 flex-1 text-sm leading-tight">
+        <span class="block truncate font-semibold text-ink">{data.programName}</span>
+        <span class="block truncate text-slate-600">{data.highlights[0]}</span>
+      </p>
+      <a
+        href={data.links.join}
+        class="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-brand px-5 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      >
+        {data.cta.join}
+      </a>
+    </div>
+  </div>
+  {/* Tailwind 4 moves it with the translate property, not transform. */}
+  <noscript><style>#kk-sticky[data-hidden] { translate: none; }</style></noscript>
 </Layout>
+
+<style is:global>
+  @media (max-width: 767.98px) {
+    html { scroll-padding-bottom: 7rem; }
+  }
+</style>
+
+<script>
+  // Hides the sticky start button while another start button is visible.
+  // inert keeps it out of the tab order while it is off screen.
+  const bar = document.getElementById('kk-sticky');
+  const ctas = document.querySelectorAll('[data-join-cta]');
+  if (bar instanceof HTMLElement) {
+    if (!('IntersectionObserver' in window) || ctas.length === 0) {
+      bar.removeAttribute('data-hidden');
+    } else {
+      const inView = new Set<Element>();
+      const update = () => {
+        const hide = inView.size > 0;
+        bar.toggleAttribute('data-hidden', hide);
+        bar.inert = hide;
+      };
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) inView.add(entry.target);
+          else inView.delete(entry.target);
+        }
+        update();
+      });
+      ctas.forEach((cta) => observer.observe(cta));
+    }
+  }
+</script>
