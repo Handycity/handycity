@@ -121,18 +121,33 @@ function normalizeComparable(value) {
 }
 
 function resolveKeyFields(explicitFields, valueObject) {
-  const fromInput = explicitFields
-    .split(',')
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  if (fromInput.length) return fromInput;
+  if (explicitFields) return explicitFields.split(',').map((part) => part.trim());
 
   const candidates = ['id', 'slug', 'name', 'title', 'question', 'brand', 'device', 'repair', 'day', 'step'];
   const inferred = candidates.filter((field) => Object.prototype.hasOwnProperty.call(valueObject, field));
   if (inferred.length) return inferred;
 
   throw new Error('KEY_FIELDS missing and no inferable key fields found in VALUE_JSON.');
+}
+
+function findUniqueIndex(list, item) {
+  const fields = resolveKeyFields(KEY_FIELDS_RAW, item);
+  const hasKey = (row, field) => row && Object.hasOwn(row, field)
+    && ['string', 'number', 'boolean'].includes(typeof row[field]) && normalizeComparable(row[field]) !== '';
+
+  for (const field of fields) {
+    if (!field || !hasKey(item, field) || (list.length && !list.some((row) => hasKey(row, field)))) {
+      throw new Error(`KEY_FIELDS: "${field}" must identify a non-empty value in VALUE_JSON and the target list.`);
+    }
+  }
+
+  let index = -1;
+  for (const [i, entry] of list.entries()) {
+    if (!fields.every((field) => hasKey(entry, field) && normalizeComparable(entry[field]) === normalizeComparable(item[field]))) continue;
+    if (index !== -1) throw new Error('KEY_FIELDS match multiple rows. Supply a unique key.');
+    index = i;
+  }
+  return index;
 }
 
 const { content } = await readContent();
@@ -166,11 +181,7 @@ if (ACTION === 'list_upsert') {
     throw new Error(`TARGET_PATH "${TARGET_PATH}" is not an array.`);
   }
 
-  const keyFields = resolveKeyFields(KEY_FIELDS_RAW, item);
-  const index = list.findIndex((entry) => {
-    if (!entry || typeof entry !== 'object') return false;
-    return keyFields.every((field) => normalizeComparable(entry[field]) === normalizeComparable(item[field]));
-  });
+  const index = findUniqueIndex(list, item);
 
   if (index === -1) {
     list.push(item);
@@ -190,14 +201,8 @@ if (ACTION === 'list_remove') {
     throw new Error(`TARGET_PATH "${TARGET_PATH}" is not an array.`);
   }
 
-  const keyFields = resolveKeyFields(KEY_FIELDS_RAW, matcher);
-  const filtered = list.filter((entry) => {
-    if (!entry || typeof entry !== 'object') return true;
-    const isMatch = keyFields.every((field) => normalizeComparable(entry[field]) === normalizeComparable(matcher[field]));
-    return !isMatch;
-  });
-
-  setAtPath(content, pathParts, filtered);
+  const index = findUniqueIndex(list, matcher);
+  if (index !== -1) list.splice(index, 1);
 }
 
 failOnValidationErrors(content);

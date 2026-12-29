@@ -203,6 +203,42 @@ try {
   offer = findOffer(content.willhaben.offers, offerUrl);
   assert.equal(offer, undefined, 'Willhaben offer still exists after remove.');
 
+  const advanced = 'scripts/update-content-advanced.mjs';
+  const offers = Array.from({ length: 6 }, (_, index) => ({
+    title: 'Testangebot',
+    price: '€ 99',
+    url: `https://www.willhaben.at/iad/kaufen-und-verkaufen/d/test-123456789${index}/`,
+    image: 'https://cache.willhaben.at/mmo/0/test.jpg',
+    imageAlt: 'Testangebot',
+    listedAt: '01.01.2026',
+    storage: '128 GB',
+    unlocked: 'Ja',
+    condition: 'Neu',
+    delivery: 'Selbstabholung'
+  }));
+  const offerEdit = (action, fields, value) => ({
+    ACTION: action, TARGET_PATH: 'willhaben.offers', KEY_FIELDS: fields, VALUE_JSON: JSON.stringify(value)
+  });
+  runScript(advanced, offerEdit('set', '', offers));
+  for (const action of ['list_remove', 'list_upsert']) {
+    for (const [fields, value] of [
+      ['urll', { url: offers[2].url }],
+      ['url', {}],
+      ['url', { url: '  ' }],
+      ['url,title', { title: 'Testangebot' }],
+      ['title', { title: 'Testangebot' }]
+    ]) {
+      assert.match(runScriptExpectingFailure(advanced, offerEdit(action, fields, value)), /KEY_FIELDS/);
+      assert.deepEqual((await readCurrentContent()).willhaben.offers, offers);
+    }
+  }
+  runScript(advanced, offerEdit('list_upsert', 'url', { url: offers[2].url, price: '€ 123' }));
+  offers[2].price = '€ 123';
+  assert.deepEqual((await readCurrentContent()).willhaben.offers, offers);
+  runScript(advanced, offerEdit('list_remove', 'url', { url: offers[2].url }));
+  offers.splice(2, 1);
+  assert.deepEqual((await readCurrentContent()).willhaben.offers, offers);
+
   const faqQuestion = 'ZZ Owner Test FAQ?';
   runScript('scripts/update-faq-item.mjs', {
     ACTION: 'upsert',
