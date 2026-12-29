@@ -18,12 +18,9 @@ interface Props {
   company: {
     phone: string;
   };
-  bonus: {
-    teaser: { title: string; text: string; linkText: string };
-  };
 }
 
-const { calculator, company, bonus } = Astro.props;
+const { calculator, company } = Astro.props;
 const { prices } = calculatorPrices(calculator.prices);
 const priceDataId = 'repair-price-data';
 const telHref = `tel:${company.phone.replace(/\s/g, '')}`;
@@ -252,17 +249,6 @@ const progressSteps = [
               <span class="text-base font-bold text-brand bg-brand/5 px-4 py-1.5 rounded-full" x-text="repair.price"></span>
             </button>
           </template>
-        </div>
-
-        <div class="mt-5 bg-gradient-to-r from-green/5 to-green/10 border-2 border-green/20 rounded-2xl p-5 flex items-start gap-4">
-          <div class="text-2xl" aria-hidden="true">💰</div>
-          <div>
-            <h4 class="font-bold text-green">{bonus.teaser.title}</h4>
-            <p class="text-xs text-slate-600 mt-1">
-              {bonus.teaser.text}
-              <a href="#geraete-retter-praemie" class="font-semibold text-green hover:underline">{bonus.teaser.linkText}</a>
-            </p>
-          </div>
         </div>
 
         <div class="mt-6 flex flex-col sm:flex-row gap-3">

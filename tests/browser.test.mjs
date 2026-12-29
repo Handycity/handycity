@@ -24,7 +24,7 @@ after(async () => {
   await server?.stop();
 });
 
-async function localPage(t, { blockAlpine, ...options } = {}) {
+async function localPage(t, { blockAlpine, at, ...options } = {}) {
   const context = await browser.newContext({ serviceWorkers: 'block', ...options });
   t.after(() => context.close());
   await context.route('**/*', (route) => {
@@ -33,6 +33,7 @@ async function localPage(t, { blockAlpine, ...options } = {}) {
     return route.continue();
   });
   const page = await context.newPage();
+  if (at) await page.clock.setFixedTime(new Date(at));
   page.setDefaultTimeout(5000);
   await page.goto(origin);
   return page;
@@ -83,3 +84,29 @@ test('finding 1: an initialized form prepares a local mail draft', async (t) => 
   assert.match(await page.evaluate(() => window.draft), /^mailto:.*Test%20message/);
   assert.equal(new URL(page.url()).search, '');
 });
+
+async function chooseDevice(page, brand, model) {
+  const calculator = page.locator('#preisrechner');
+  await calculator.getByText(brand, { exact: true }).first().click();
+  await calculator.getByText(model, { exact: true }).first().click();
+  await calculator.getByRole('button', { name: /Akku/ }).first().waitFor();
+  return calculator;
+}
+
+for (const [at, issuing] of [['2026-12-31T22:59:59Z', true], ['2026-12-31T23:00:00Z', false]]) {
+  test(`finding 3: phone exclusion and tablet voucher guidance at ${at}`, async (t) => {
+    const page = await localPage(t, { at });
+    const calculator = await chooseDevice(page, 'Apple', 'iPhone 15');
+    assert.doesNotMatch(await calculator.innerText(), /50\s*%|Geräte-Retter-Prämie/);
+    for (const id of ['#geraete-retter-praemie', '#faq']) {
+      const copy = await page.locator(id).textContent();
+      assert.match(copy, /Smartphones und Mobiltelefone sind ausgeschlossen/);
+      assert.match(copy, /Tablets/);
+      assert.match(copy, /31\. Dezember 2026/);
+      assert.match(copy, /drei Wochen/);
+    }
+    const details = page.locator('#geraete-retter-praemie');
+    assert.equal(await details.getByRole('link', { name: /Bon erstellen/ }).count(), Number(issuing));
+    assert.match(await details.innerText(), /gültigen Bon/);
+  });
+}

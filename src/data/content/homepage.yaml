@@ -19,7 +19,7 @@ hero:
   quickContactText: Für eine schnelle Einschätzung einfach Marke, Modell und Schaden nennen. Während der Öffnungszeiten melden wir uns rasch zurück.
   quickContactNote: Direkt vor Ort am Kardinalplatz 6 oder per Anfrage über das Kontaktformular.
   trustBadges:
-    - text: Geräte-Retter-Prämie Partner
+    - text: Reparatur vor Ort
     - text: Erfahrene Techniker
     - text: Faire Preise
 trustBar:
@@ -89,7 +89,7 @@ trust:
       description: Die meisten Reparaturen erledigen wir noch am selben Tag.
       icon: zap
     - title: Faire Preise
-      description: Transparente Preisgestaltung ohne versteckte Kosten. Geräte-Retter-Prämie einlösbar.
+      description: Vor der Reparatur besprechen wir die Kosten mit Ihnen.
       icon: piggy-bank
     - title: Umwelt schonen
       description: Reparieren statt wegwerfen – sparen Sie Geld und schonen Sie die Umwelt.

@@ -9,6 +9,7 @@ interface Props {
     ctaHref: string;
     bonusUrl: string;
     domainLabel: string;
+    teaser: { title: string; text: string; linkText: string };
     steps: { step: string; title: string; description: string }[];
   };
 }
@@ -44,6 +45,11 @@ function linkifyBonusDomain(text: string): string {
       <h2 class="text-2xl md:text-3xl font-bold text-brand mb-3">{data.headline}</h2>
       <p class="text-lg font-semibold text-green mb-4">{data.subheadline}</p>
       <p class="text-slate-600">{data.description}</p>
+      <div hidden data-voucher-issuance class="mt-5 rounded-2xl bg-green/10 p-5">
+        <h3 class="font-bold text-green">{data.teaser.title}</h3>
+        <p class="text-sm text-slate-700 mt-1">{data.teaser.text}</p>
+        <a href={bonusUrl} class="font-semibold text-green underline underline-offset-4">{data.teaser.linkText}</a>
+      </div>
     </div>
 
     <!-- Highlights -->
@@ -82,3 +88,11 @@ function linkifyBonusDomain(text: string): string {
     </div>
   </div>
 </section>
+
+<script>
+  // The static page may still be served after the Austrian deadline.
+  const issuance = document.querySelector<HTMLElement>('[data-voucher-issuance]');
+  if (issuance && Date.now() < Date.parse('2027-01-01T00:00:00+01:00')) {
+    issuance.hidden = false;
+  }
+</script>
