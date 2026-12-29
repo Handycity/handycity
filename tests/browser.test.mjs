@@ -89,8 +89,35 @@ async function chooseDevice(page, brand, model) {
   const calculator = page.locator('#preisrechner');
   await calculator.getByText(brand, { exact: true }).first().click();
   await calculator.getByText(model, { exact: true }).first().click();
-  await calculator.getByRole('button', { name: /Akku/ }).first().waitFor();
+  await calculator.getByRole('heading', { name: /Was sollen wir reparieren/ }).waitFor();
   return calculator;
+}
+
+for (const width of [320, 390, 1280]) {
+  test(`finding 4: repair and offer prices and delivery text fit at ${width}px`, async (t) => {
+    const page = await localPage(t, { viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    const prices = JSON.parse(await page.locator('#repair-price-data').textContent());
+    const sample = prices.find((row) => row.device === 'iPhone 11 Pro Max' && row.repair === 'Klingeltonlautsprecher') ?? prices[0];
+    const calculator = await chooseDevice(page, sample.brand, sample.device);
+    const button = calculator.getByRole('button').filter({ hasText: sample.repair }).first();
+    assert.ok((await button.innerText()).includes(sample.price));
+    const overflow = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const failures = [];
+      const cards = document.querySelectorAll('#preisrechner button:has([x-text="repair.price"]), #handy-kaufen article');
+      for (const card of cards) {
+        const bounds = card.getBoundingClientRect();
+        for (const part of card.querySelectorAll('h3, p, dd, dt, span')) {
+          const range = document.createRange();
+          range.selectNodeContents(part);
+          if (Array.from(range.getClientRects()).some((line) => line.left < bounds.left - 1 || line.right > bounds.right + 1)
+              || part.scrollWidth > part.clientWidth + 1) failures.push(part.textContent.trim());
+        }
+      }
+      return [...new Set(failures)];
+    });
+    assert.deepEqual(overflow, []);
+  });
 }
 
 for (const [at, issuing] of [['2026-12-31T22:59:59Z', true], ['2026-12-31T23:00:00Z', false]]) {
