@@ -92,7 +92,17 @@ function linkifyBonusDomain(text: string): string {
 <script>
   // The static page may still be served after the Austrian deadline.
   const issuance = document.querySelector<HTMLElement>('[data-voucher-issuance]');
-  if (issuance && Date.now() < Date.parse('2027-01-01T00:00:00+01:00')) {
-    issuance.hidden = false;
+  if (issuance) {
+    const deadline = Date.parse('2027-01-01T00:00:00+01:00');
+    let timer: number | undefined;
+    const updateIssuance = () => {
+      window.clearTimeout(timer);
+      const remaining = deadline - Date.now();
+      issuance.hidden = remaining <= 0;
+      if (remaining > 0) timer = window.setTimeout(updateIssuance, Math.min(remaining, 86_400_000));
+    };
+    updateIssuance();
+    document.addEventListener('visibilitychange', updateIssuance);
+    window.addEventListener('pageshow', updateIssuance);
   }
 </script>

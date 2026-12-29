@@ -24,7 +24,7 @@ after(async () => {
   await server?.stop();
 });
 
-async function localPage(t, { blockAlpine, at, ...options } = {}) {
+async function localPage(t, { blockAlpine, at, clockAt, ...options } = {}) {
   const context = await browser.newContext({ serviceWorkers: 'block', ...options });
   t.after(() => context.close());
   await context.route('**/*', (route) => {
@@ -34,9 +34,25 @@ async function localPage(t, { blockAlpine, at, ...options } = {}) {
   });
   const page = await context.newPage();
   if (at) await page.clock.setFixedTime(new Date(at));
+  if (clockAt) await page.clock.install({ time: new Date(clockAt) });
   page.setDefaultTimeout(5000);
   await page.goto(origin);
   return page;
+}
+
+for (const state of ['open', 'restored']) {
+  test(`finding 3: a tab kept ${state} across midnight stops offering new vouchers`, async (t) => {
+    const page = await localPage(t, { clockAt: '2026-12-31T22:59:00Z' });
+    const issue = page.getByRole('link', { name: /Bon erstellen/ });
+    assert.ok(await issue.isVisible());
+    if (state === 'open') await page.clock.fastForward(61_000);
+    else {
+      await page.clock.setSystemTime(new Date('2027-01-01T10:00:00Z'));
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    }
+    assert.equal(await issue.count(), 0);
+    assert.match(await page.locator('#geraete-retter-praemie').innerText(), /gültigen Bon/);
+  });
 }
 
 for (const mode of ['JavaScript disabled', 'Alpine missing']) {
