@@ -1,0 +1,85 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { after, before, test } from 'node:test';
+import { preview } from 'astro';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const port = 45127;
+const origin = `http://127.0.0.1:${port}`;
+let browser;
+let server;
+
+before(async () => {
+  server = await preview({
+    outDir: process.env.TEST_DIST || './dist',
+    server: { host: '127.0.0.1', port },
+    vite: { preview: { strictPort: true } },
+    logLevel: 'error'
+  });
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+});
+
+after(async () => {
+  await browser?.close();
+  await server?.stop();
+});
+
+async function localPage(t, { blockAlpine, ...options } = {}) {
+  const context = await browser.newContext({ serviceWorkers: 'block', ...options });
+  t.after(() => context.close());
+  await context.route('**/*', (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin || (blockAlpine && url.pathname === '/vendor/alpine.min.js')) return route.abort();
+    return route.continue();
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(5000);
+  await page.goto(origin);
+  return page;
+}
+
+for (const mode of ['JavaScript disabled', 'Alpine missing']) {
+  for (const action of ['click', 'Enter']) {
+    test(`finding 1: ${action} cannot submit contact data with ${mode}`, async (t) => {
+      const page = await localPage(t, { javaScriptEnabled: mode !== 'JavaScript disabled', blockAlpine: mode === 'Alpine missing' });
+      const form = page.locator('#kontakt form');
+      assert.ok(await page.locator('#kontakt a[href^="mailto:"]').isVisible());
+      const navigations = [];
+      page.on('request', (request) => {
+        if (request.isNavigationRequest()) navigations.push(request.url());
+      });
+      await form.evaluate((element) => {
+        for (const field of element.querySelectorAll('input, textarea')) {
+          field.value = field.type === 'email' ? 'test@example.invalid' : 'private-test';
+        }
+      });
+      if (action === 'click') await form.locator('button').click({ force: true });
+      else {
+        await form.locator('input[name=name]').focus();
+        await form.locator('input[name=name]').press('Enter');
+      }
+      assert.deepEqual(navigations, []);
+      assert.ok(await form.locator('button').isDisabled());
+      assert.equal(await form.locator('input:enabled, textarea:enabled').count(), 0);
+    });
+  }
+}
+
+test('finding 1: an initialized form prepares a local mail draft', async (t) => {
+  const page = await localPage(t);
+  await page.evaluate(() => {
+    window.navigation.addEventListener('navigate', (event) => {
+      if (!event.destination.url.startsWith('mailto:')) return;
+      event.preventDefault();
+      window.draft = event.destination.url;
+    });
+  });
+  const form = page.locator('#kontakt form');
+  await form.locator('[name=name]').fill('Local Test');
+  await form.locator('[name=email]').fill('test@example.invalid');
+  await form.locator('[name=message]').fill('Test message');
+  await form.locator('button').click();
+  await form.locator('[x-show="sent"]').waitFor({ state: 'visible' });
+  assert.match(await page.evaluate(() => window.draft), /^mailto:.*Test%20message/);
+  assert.equal(new URL(page.url()).search, '');
+});

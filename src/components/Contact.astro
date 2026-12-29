@@ -53,46 +53,47 @@ const hoursLine = formatHoursLine(hours, { separator: ', ' });
 
       <!-- Form -->
       <form
-        class="space-y-4"
         data-email={mailtoEmail}
         x-data="contactForm()"
         @submit.prevent="submitForm($el)"
       >
-        {contact.fields.map((f) => (
-          <div>
-            <label for={f.name} class="block text-sm font-medium text-slate-700 mb-1">{f.label}{f.required && <span class="text-red-500"> *</span>}</label>
-            {f.type === 'textarea' ? (
-              <textarea
-                id={f.name}
-                name={f.name}
-                rows="4"
-                required={f.required}
-                class="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink/50 focus:border-ink transition-colors"
-              />
-            ) : (
-              <input
-                type={f.type}
-                id={f.name}
-                name={f.name}
-                required={f.required}
-                class="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink/50 focus:border-ink transition-colors"
-              />
-            )}
+        <fieldset disabled x-bind:disabled="typeof submitForm !== 'function'" class="min-w-0 space-y-4">
+          {contact.fields.map((f) => (
+            <div>
+              <label for={f.name} class="block text-sm font-medium text-slate-700 mb-1">{f.label}{f.required && <span class="text-red-500"> *</span>}</label>
+              {f.type === 'textarea' ? (
+                <textarea
+                  id={f.name}
+                  name={f.name}
+                  rows="4"
+                  required={f.required}
+                  class="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink/50 focus:border-ink transition-colors"
+                />
+              ) : (
+                <input
+                  type={f.type}
+                  id={f.name}
+                  name={f.name}
+                  required={f.required}
+                  class="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ink/50 focus:border-ink transition-colors"
+                />
+              )}
+            </div>
+          ))}
+
+          <div x-show="sent" x-cloak class="text-sm text-green font-medium bg-green-light/50 rounded-lg px-4 py-3">
+            Ihr E-Mail-Programm wurde geöffnet. Bitte senden Sie die E-Mail ab, um Ihre Anfrage zu übermitteln.
           </div>
-        ))}
 
-        <div x-show="sent" x-cloak class="text-sm text-green font-medium bg-green-light/50 rounded-lg px-4 py-3">
-          Ihr E-Mail-Programm wurde geöffnet. Bitte senden Sie die E-Mail ab, um Ihre Anfrage zu übermitteln.
-        </div>
+          <button
+            type="submit"
+            class="w-full bg-brand text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-light transition-colors cursor-pointer"
+          >
+            Nachricht senden
+          </button>
 
-        <button
-          type="submit"
-          class="w-full bg-brand text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-light transition-colors cursor-pointer"
-        >
-          Nachricht senden
-        </button>
-
-        <p class="text-xs text-slate-500 text-center">Öffnet Ihr E-Mail-Programm mit den ausgefüllten Daten</p>
+          <p class="text-xs text-slate-500 text-center">Öffnet Ihr E-Mail-Programm mit den ausgefüllten Daten</p>
+        </fieldset>
       </form>
     </div>
   </div>
