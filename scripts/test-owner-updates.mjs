@@ -205,7 +205,7 @@ try {
 
   const advanced = 'scripts/update-content-advanced.mjs';
   const offers = Array.from({ length: 6 }, (_, index) => ({
-    title: 'Testangebot',
+    title: index === 0 ? 'Erstes Angebot' : 'Testangebot',
     price: '€ 99',
     url: `https://www.willhaben.at/iad/kaufen-und-verkaufen/d/test-123456789${index}/`,
     image: 'https://cache.willhaben.at/mmo/0/test.jpg',
@@ -225,6 +225,7 @@ try {
       ['urll', { url: offers[2].url }],
       ['url', {}],
       ['url', { url: '  ' }],
+      ['', { url: '  ', title: offers[0].title }],
       ['url,title', { title: 'Testangebot' }],
       ['title', { title: 'Testangebot' }]
     ]) {
@@ -237,6 +238,14 @@ try {
   assert.deepEqual((await readCurrentContent()).willhaben.offers, offers);
   runScript(advanced, offerEdit('list_remove', 'url', { url: offers[2].url }));
   offers.splice(2, 1);
+  assert.deepEqual((await readCurrentContent()).willhaben.offers, offers);
+
+  const secondOffer = { url: offers[1].url, title: offers[0].title };
+  runScript(advanced, offerEdit('list_upsert', '', secondOffer));
+  offers[1].title = offers[0].title;
+  assert.deepEqual((await readCurrentContent()).willhaben.offers, offers);
+  runScript(advanced, offerEdit('list_remove', '', secondOffer));
+  offers.splice(1, 1);
   assert.deepEqual((await readCurrentContent()).willhaben.offers, offers);
 
   const faqQuestion = 'ZZ Owner Test FAQ?';

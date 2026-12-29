@@ -122,6 +122,7 @@ function normalizeComparable(value) {
 
 function resolveKeyFields(explicitFields, valueObject) {
   if (explicitFields) return explicitFields.split(',').map((part) => part.trim());
+  if (pathParts.join('.') === 'willhaben.offers' && Object.hasOwn(valueObject, 'url')) return ['url'];
 
   const candidates = ['id', 'slug', 'name', 'title', 'question', 'brand', 'device', 'repair', 'day', 'step'];
   const inferred = candidates.filter((field) => Object.prototype.hasOwnProperty.call(valueObject, field));
