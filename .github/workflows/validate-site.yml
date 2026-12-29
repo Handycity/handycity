@@ -2,9 +2,6 @@ name: Validate Site Content
 
 on:
   pull_request:
-  push:
-    branches:
-      - main
 
 # This runs on pull_request in a public repo. Without an explicit block it
 # inherits the repository default, which may be read/write. It only needs to
@@ -22,23 +19,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run content:validate
-      # Every workflow that pushes to main must be wired into deploy.yml,
-      # or its commits land without ever being published.
-      - run: npm run workflows:validate
-      # Type-checks .astro frontmatter against the schema-derived content types.
-      - run: npm run check
-      # Fails if the phone-expert import has entries not yet folded into the
-      # content store, so unvalidated prices can never reach a customer.
-      - run: npm run prices:check
-      # Fails when the loyalty-card rules on the page and on the live card
-      # disagree. Falls back to the committed snapshot when Stempari cannot be
-      # reached, so an outage there does not fail this job.
-      - run: npm run stempari:check
-      - run: npm run build
+      # On main, deploy.yml runs this same gate before uploading its artifact.
+      - run: npm run ci:site
         env:
           ASTRO_TELEMETRY_DISABLED: 1
           PUBLIC_SITE_BASE: /
-      # Runs after the build: it verifies every asset the built pages actually
-      # reference, rather than a hand-maintained list that can drift.
-      - run: npm run assets:validate
