@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { failOnValidationErrors, readContent } from './lib/content-admin.mjs';
+import { calculatorPrices } from '../src/lib/calculator-prices.mjs';
 
 const COMPONENT_DIR = 'src/components';
 
@@ -47,6 +48,9 @@ async function findHardCodedBusinessData() {
 
 const { content } = await readContent();
 failOnValidationErrors(content);
+for (const { brand, device, repair } of calculatorPrices(content.calculator.prices).conflicts) {
+  console.warn(`Conflicting repair estimates: ${brand} / ${device} / ${repair}. Showing "Preis auf Anfrage".`);
+}
 
 const hardCoded = await findHardCodedBusinessData();
 if (hardCoded.length) {
