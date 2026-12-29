@@ -15,7 +15,11 @@ pnpm-debug.log*
 
 # environment variables / credentials
 .env
-.env.production
+.env.*
+!.env.example
+!.env.template
+!.env.*.example
+!.env.*.template
 tokens
 
 # macOS-specific files
