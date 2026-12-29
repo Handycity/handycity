@@ -101,7 +101,7 @@ Zur lokalen Verifikation aller Owner-Add/Edit/Delete-Mechanismen (Preisrechner, 
 npm run owner:test:updates
 ```
 
-Der Test stellt `src/data/content/*.yaml` danach automatisch wieder auf den Ausgangszustand zurueck.
+Jeder Testlauf arbeitet mit einer eigenen temporaeren Kopie der Inhalte und entfernt sie danach. Das Original bleibt unveraendert.
 
 ## Phone-Expert Sync (automated)
 

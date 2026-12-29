@@ -6,13 +6,20 @@ import assert from 'node:assert/strict';
 import { readContent } from './lib/content-admin.mjs';
 
 const ROOT = path.resolve('.');
-const CONTENT_DIR = path.join(ROOT, 'src/data/content');
-const BACKUP_DIR = path.join(ROOT, '.tmp-owner-content-backup');
+const RUN_DIR = await fs.mkdtemp(path.join(os.tmpdir(), 'handycity-owner-'));
+const CONTENT_DIR = path.join(RUN_DIR, 'src/data/content');
 
 function spawnScript(scriptFile, env, args = []) {
   return spawnSync(process.execPath, [path.join(ROOT, scriptFile), ...args], {
-    cwd: ROOT,
-    env: { ...process.env, GITHUB_ACTIONS: '', GITHUB_STEP_SUMMARY: '', ...env },
+    cwd: RUN_DIR,
+    env: {
+      ...process.env,
+      ...env,
+      CONTENT_PATH: CONTENT_DIR,
+      GITHUB_ACTIONS: '',
+      GITHUB_STEP_SUMMARY: '',
+      STEMPARI_OFFLINE: '1'
+    },
     encoding: 'utf8'
   });
 }
@@ -30,7 +37,7 @@ function runScriptExpectingFailure(scriptFile, env, args = []) {
  * Stempari dashboard that day.
  */
 async function writePreviewFixture(change) {
-  const snapshot = JSON.parse(await fs.readFile(path.join(ROOT, 'src/data/stempari/campaign.json'), 'utf8'));
+  const snapshot = JSON.parse(await fs.readFile(path.join(RUN_DIR, 'src/data/stempari/campaign.json'), 'utf8'));
   const card = structuredClone(snapshot.facts);
   change(card);
   const preview = {
@@ -59,7 +66,7 @@ async function writePreviewFixture(change) {
       ]
     }
   };
-  const file = path.join(os.tmpdir(), `stempari-preview-${process.pid}.json`);
+  const file = path.join(RUN_DIR, 'stempari-preview.json');
   await fs.writeFile(file, JSON.stringify(preview));
   return file;
 }
@@ -96,10 +103,12 @@ function findOffer(offers, url) {
   return offers.find((item) => item.url === url);
 }
 
-await fs.rm(BACKUP_DIR, { recursive: true, force: true });
-await fs.cp(CONTENT_DIR, BACKUP_DIR, { recursive: true });
-
 try {
+  // Keep relative paths (including legacy content cleanup) inside this run.
+  for (const source of ['src/data/content', 'src/data/stempari/campaign.json', 'src/styles/global.css']) {
+    await fs.cp(path.join(ROOT, source), path.join(RUN_DIR, source), { recursive: true, dereference: true });
+  }
+
   const priceKey = {
     brand: 'ZZ Owner Test',
     device: 'ZZ Device 1',
@@ -316,7 +325,5 @@ try {
 
   console.log('Owner update flow test completed successfully.');
 } finally {
-  await fs.rm(CONTENT_DIR, { recursive: true, force: true });
-  await fs.cp(BACKUP_DIR, CONTENT_DIR, { recursive: true });
-  await fs.rm(BACKUP_DIR, { recursive: true, force: true });
+  await fs.rm(RUN_DIR, { recursive: true, force: true });
 }
