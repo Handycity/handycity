@@ -7,12 +7,12 @@
 
 willhaben:
   headline: Handy kaufen & verkaufen
-  description: Diese Karten zeigen live synchronisierte Angebote aus dem Handycity-Willhaben-Shop. Mit einem Klick gelangen Sie direkt zur Anzeige; fuer Reservierung, Eintausch oder Rueckfragen erreichen Sie uns jederzeit.
+  description: Hier finden Sie eine Auswahl aus unserem Willhaben-Shop. Jede Karte führt direkt zur Anzeige.
   highlights:
-    - Aktuelle Live-Angebote direkt aus dem Handycity-Shop
-    - Regelmaessig synchronisierte Daten fuer hohe Aktualitaet
-    - Persoenliche Beratung, Reservierung und Eintausch im Geschaeft
-    - Selbstabholung in Klagenfurt oder Versand je nach Anzeige
+    - Neue und gebrauchte Geräte
+    - Fragen zur Reservierung direkt an uns richten
+    - Persönliche Beratung und Eintausch im Geschäft
+    - Selbstabholung in {shortCity} oder Versand je nach Anzeige
   verifiedOn: 30. Dezember 2026
   url: https://www.willhaben.at/iad/shop/handycity-ak-gmbh
   ctaText: Zum Willhaben-Shop

@@ -55,6 +55,7 @@ Fuer die haeufigsten Aenderungen gibt es vorbereitete Workflows unter `Actions`.
 - `Owner Update FAQ Item`
 - `Owner Update Willhaben Offer`
 - `Owner Update Content Advanced`
+- `Owner Update Kundenkarte`
 - `Sync Willhaben Offers`
 - `Sync Google Reviews Backup`
 
@@ -118,14 +119,15 @@ Das ist die zentrale Inhaltsdatei. Hier stehen fast alle Texte und Daten.
 
 Hier liegen die Bilder, die auf der Website verwendet werden.
 
-Fuer Bilder gibt es eine eigene Kurzanleitung:
-
-- `public/images/README.md`
+Die [Anleitung zum Bildwechsel](OWNER_GUIDE.md#7-bilder-austauschen) erklärt die einzelnen Schritte.
 
 Aktuell wichtige Dateien:
 
-- `public/images/handycity_logo_v1.png` -> Logo
-- `public/images/store-image-in.jpg` -> Hero-Hintergrund / Innenansicht
+- `public/images/handycity_logo.png` – Logo in der Kopfzeile auf allen Seiten
+- `public/images/store-image-in.webp` – Hero-Bild auf der Startseite und Innenansicht im Info-Bereich
+- `public/images/store-image-in.jpg` – Social-Media-Vorschau beim Teilen eines Links
+- `public/images/shop-innen-left.avif` – Bild neben den häufigen Fragen
+- `public/images/shop-innen-right.avif` – Bild neben den Services
 - `public/images/display-reparatur.jpg` -> Bild im Vertrauens-/Info-Bereich
 - `public/images/kamera-reparatur.jpg` -> Bild im Vertrauens-/Info-Bereich
 - `public/images/willhaben.jpg` -> Bild fuer Willhaben-Sektion
@@ -640,6 +642,11 @@ Hier koennen Sie beliebig Fragen ergaenzen.
 
 Einfach einen Block kopieren und anpassen.
 
+Fragen ohne `topic` erscheinen auf der Startseite. Fragen mit
+`topic: kundenkarte` erscheinen nur auf `/kundenkarte`, dort mit eigenem
+FAQPage-Markup. Steht in einer solchen Antwort das Wort
+„Datenschutzerklärung“, wird es dort automatisch zum Link.
+
 ### 5.18 Kontaktformular
 
 Pfad:
@@ -734,7 +741,8 @@ Einfach im Ordner `public/images/` eine Datei mit gleichem Namen ersetzen.
 
 Beispiel:
 
-- neues Hero-Bild als `store-image-in.jpg` hochladen
+- Das neue Hero-Bild als `store-image-in.webp` hochladen.
+- Für eine aktualisierte Link-Vorschau zusätzlich `store-image-in.jpg` als JPEG hochladen.
 
 Dann bleibt der Code unveraendert und das neue Bild erscheint automatisch.
 
@@ -757,7 +765,7 @@ Wenn Sie nur Inhalte pflegen wollen, ist es besser, bestehende Dateinamen zu ers
 - breite Bilder fuer Hero und Querformate
 - moeglichst scharf, aber weboptimiert
 - Dateigroesse nicht unnoetig riesig
-- lieber `.jpg` oder `.png`
+- Beim Ersetzen das bisherige Bildformat und Seitenverhältnis beibehalten. Exportieren Sie die Datei im passenden Format, bevor Sie sie hochladen.
 
 --------------------------------------------------
 ## 8. Lokal auf dem eigenen Rechner arbeiten
@@ -767,7 +775,7 @@ Nur relevant, wenn Sie lokal statt direkt auf GitHub arbeiten wollen.
 
 ### Voraussetzungen
 
-- Node.js 22 oder hoeher
+- Node.js ab 22.23.4 (empfohlen ist Node.js 24 wie in `.nvmrc`)
 - Terminal
 
 ### Einmalig installieren

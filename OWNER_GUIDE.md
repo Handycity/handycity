@@ -68,18 +68,12 @@ Hier liegen fast alle bearbeitbaren Inhalte:
 
 - `public/images/`
 
-Aktuell verwendete Bilder:
-
-- `public/images/handycity_logo_v1.png`
-- `public/images/store-image-in.jpg`
-- `public/images/display-reparatur.jpg`
-- `public/images/kamera-reparatur.jpg`
-- `public/images/willhaben.jpg`
+Die Zuordnung der Dateien zu den Seiten steht in [Abschnitt 7](#7-bilder-austauschen).
 
 ### Dokumentation
 
 - `EDITING.md` -> kuerzere Bearbeitungsanleitung
-- `public/images/README.md` -> Bilder-Anleitung
+- [Bilder austauschen](#7-bilder-austauschen)
 - `OWNER_GUIDE.md` -> diese vollstaendige Betreiber-Dokumentation
 
 ### GitHub Actions
@@ -94,6 +88,7 @@ Die wichtigsten Workflows liegen in:
 - `.github/workflows/owner-update-faq-item.yml`
 - `.github/workflows/owner-update-willhaben-offer.yml`
 - `.github/workflows/owner-update-content-advanced.yml`
+- `.github/workflows/owner-update-kundenkarte.yml`
 - `.github/workflows/owner-sync-willhaben.yml`
 - `.github/workflows/owner-sync-google-reviews.yml`
 - `.github/workflows/validate-site.yml`
@@ -207,11 +202,13 @@ Eingaben:
 - `company_street`: `Kardinalplatz 6`
 - `company_zip`: `9020`
 - `company_city`: `Klagenfurt am Woerthersee`
+- Bei einer Adressänderung sind beide Koordinaten erforderlich. Geben Sie den Breitengrad als `company_lat` und den Längengrad als `company_lng` mit Dezimalpunkt ein. Ohne eigenen Maps-Link erzeugt der Workflow einen Link aus den Koordinaten.
 - `company_map_url`: `https://www.google.com/maps/place/...`
 
 Wichtig:
 
-Wenn sich der Standort aendert, immer Adresse und Map-Link gemeinsam aktualisieren.
+Die Platzhalter `{city}`, `{shortCity}`, `{street}` und `{phone}` übernehmen die aktuellen Geschäftsdaten in den Standardtexten.
+Nach einem Umzug bitte eigene Texte, Impressum und Datenschutzerklärung auf die neue Anschrift prüfen und bei Bedarf anpassen.
 
 --------------------------------------------------
 ### 5.2 Owner Update Opening Hours
@@ -479,6 +476,12 @@ Beispiele:
   - `action`: `remove`
   - `question`: `Bietet ihr Express-Service?`
 
+Fragen zur Kundenkarte stehen nur auf `/kundenkarte`, nicht auf der
+Startseite. Beim Aktualisieren bleibt eine solche Frage dort, solange der
+Fragetext genau gleich bleibt. Eine neue Frage aus diesem Workflow erscheint
+auf der Startseite; neue Kundenkarten-Fragen bitte direkt in
+`src/data/content/faq.yaml` mit `topic: kundenkarte` anlegen (siehe 6.8).
+
 --------------------------------------------------
 ### 5.7 Owner Update Willhaben Offer
 --------------------------------------------------
@@ -496,7 +499,7 @@ Damit aenderbar:
 Felder:
 
 - `action`: `upsert` oder `remove`
-- `url` (empfohlener Schluessel) oder `title`
+- Die `url` hat Vorrang. Ohne URL muss der `title` genau ein Angebot treffen.
 - bei neuem `upsert`: Titel, Preis, Bilddaten und Meta-Felder
 
 Beispiele:
@@ -529,7 +532,7 @@ Workflow:
 Damit aenderbar:
 
 - Live-Angebote aus dem Willhaben-Shop automatisch in den Content-Store uebernehmen
-- `verifiedOn` automatisch auf den aktuellen Tag setzen
+- `verifiedOn` zeigt den Stand der gespeicherten Angebote. Nur geänderte Anzeigen oder ein neuer Shop-Link aktualisieren dieses Datum. Die Prüfzeit steht bei jedem erfolgreichen Abruf in der Zusammenfassung des Workflows.
 - Trigger-basiert: manuell ueber `Run workflow` oder regelmaessig per Zeitplan
 
 ### Felder
@@ -553,6 +556,7 @@ Workflow:
 Damit aenderbar:
 
 - Google-Bewertungen als Backup in `src/data/content/reviews.yaml` aktualisieren
+- Die Website verwendet ausschließlich die gespeicherten Bewertungen. Nur der Abruf benötigt den API-Schlüssel.
 - Durchschnittsbewertung und Gesamtanzahl uebernehmen
 - Trigger-basiert: manuell ueber `Run workflow` oder regelmaessig per Zeitplan
 
@@ -607,6 +611,69 @@ Beispiele:
 - `target_path`: `calculator.prices`
 - `key_fields`: `brand,device,repair`
 - `value_json`: `{"brand":"Apple","device":"iPhone 15","repair":"Akku Tausch"}`
+
+--------------------------------------------------
+### 5.11 Owner Update Kundenkarte
+--------------------------------------------------
+
+Workflow:
+
+- `Actions -> Owner Update Kundenkarte`
+
+Damit aenderbar:
+
+- Ueberschrift und Einleitung der Kundenkarte auf
+  https://handycity.at/kundenkarte
+- Praemie
+- Anzahl der Stempel bis zur Praemie
+- Stempelregeln
+- Bonus fuers Freunde-Einladen und Geburtstagsstempel
+
+Wichtig: Die Karte selbst (Apple Wallet, Google Wallet) wird im
+Stempari-Dashboard eingestellt, nicht hier. Der Workflow veroeffentlicht nur,
+wenn die Website danach genau dasselbe sagt wie die Karte. Deshalb:
+
+1. Zuerst die Karte im Stempari-Dashboard aendern.
+2. Dann diesen Workflow mit denselben Werten starten.
+
+Weichen Seite und Karte voneinander ab, bricht der Workflow ab und nennt die
+Stelle, z. B. `Prämie: Seite sagt „…“, Karte sagt „…“`. Es wird dann nichts
+veroeffentlicht. Ist Stempari gerade nicht erreichbar, spaeter erneut starten.
+
+Felder (leer lassen = unveraendert):
+
+- `headline`, `intro`: Text ohne Zahlen wie „6 Stempel“ oder „25 €“. Zahlen
+  stehen nur in den Feldern unten, sonst widerspricht die Ueberschrift der
+  Karte, sobald sich eine Regel aendert. Der Workflow lehnt solche Texte ab.
+  In der Überschrift setzt `{stamps}` die aktuelle Stempelzahl ein, etwa in
+  `{stamps} sammeln.` Die Prämie ergänzt die Seite automatisch.
+- `praemie`: genau so geschrieben wie auf der Karte
+- `stempel_bis_praemie`: z. B. `6`
+- `stempelregeln`: z. B. `ab 25 = 1 | über 50 = 2`
+  - `ab 25` heisst: 25,00 € zaehlt schon
+  - `über 50` heisst: erst ab 50,01 €; ein Einkauf um genau 50 € bekommt die
+    niedrigere Stufe
+- `empfehlung_stempel`, `geburtstag_stempel`: Anzahl Stempel, `0` entfernt den
+  Bonus
+
+Beispiel – Praemie aendern:
+
+- `praemie`: `Panzerglas, Hülle oder Ladekabel gratis`
+
+Beispiel – Regeln aendern:
+
+- `stempel_bis_praemie`: `8`
+- `stempelregeln`: `ab 30 = 1 | über 60 = 2`
+
+Den Workflow auch ohne Eingaben starten, nachdem bei Stempari das Logo oder ein
+Text geaendert wurde: Er uebernimmt das neue Logo fuer die Vorschau auf der
+Website und prueft die Regeln erneut.
+
+Taeglich prueft ausserdem `Check Stempari Campaign`, ob Seite und Karte noch
+uebereinstimmen. Schlaegt dieser Lauf fehl, wurde bei Stempari etwas geaendert,
+das auf der Website noch fehlt.
+
+Bilder und Farben fuer das Stempari-Dashboard: siehe `brand/README.md`.
 
 --------------------------------------------------
 ## 6. Direkte Bearbeitung der Content-Dateien
@@ -880,6 +947,43 @@ Beispiel fuer neue Frage:
       answer: "Ja, wir reparieren Smartphones und Tablets vieler gaengiger Marken."
 ```
 
+Fragen ohne `topic` erscheinen auf der Startseite. Fragen mit
+`topic: kundenkarte` erscheinen nur auf `/kundenkarte`:
+
+```yaml
+    - question: "Wer bekommt meine Daten?"
+      answer: "..."
+      topic: kundenkarte
+```
+
+--------------------------------------------------
+### 6.9 Kundenkarte: weitere Seitentexte
+--------------------------------------------------
+
+Datei: `src/data/content/kundenkarte.yaml`. Praemie, Stempelregeln,
+Ueberschrift und Einleitung bitte ueber den Workflow aus 5.11 aendern. Diese
+Texte koennen direkt hier geaendert werden:
+
+```yaml
+  navLabel: Kundenkarte            # Link im Menue und in der Fusszeile der Startseite
+  highlights:                      # 1 bis 4 kurze Punkte bei der Anmeldung am Seitenende
+    - Kostenlos anmelden
+    - Ohne eigene App
+  requirements:
+    headline: Das brauchen Sie
+    items:
+      - Ihren Namen und Ihre E-Mail-Adresse
+  bonusHeadline: Extra-Stempel
+  closingHeadline: Bereit für Ihren ersten Stempel?
+```
+
+Auch hier keine Zahlen wie „6 Stempel“ oder „25 €“ in den Texten: die Seite
+zeigt sie aus den Regeln. `npm run content:validate` lehnt solche Texte ab.
+Der Hinweis auf der Startseite übernimmt Prämie, Stempelzahl und erste
+Einkaufsgrenze aus denselben Regeln. Er erscheint frühestens nach sieben
+sichtbaren Sekunden einmal pro Tab, wenn genug Platz frei ist. Die Links
+im Menü und in der Fußzeile bleiben unabhängig davon erreichbar.
+
 --------------------------------------------------
 ### 6.10 Impressum / Datenschutz
 --------------------------------------------------
@@ -903,19 +1007,20 @@ Der einfachste und sicherste Weg ist:
 
 ### Aktuelle Bilddateien
 
-- `public/images/handycity_logo_v1.png`
-- `public/images/store-image-in.jpg`
+- `public/images/handycity_logo.png` – Logo in der Kopfzeile auf allen Seiten
+- `public/images/store-image-in.webp` – großes Bild der Startseite und Innenansicht im Info-Bereich
+- `public/images/store-image-in.jpg` – Vorschaubild beim Teilen eines Links in sozialen Netzwerken
+- `public/images/shop-innen-left.avif` – Bild neben den häufigen Fragen
+- `public/images/shop-innen-right.avif` – Bild neben den Services
 - `public/images/display-reparatur.jpg`
 - `public/images/kamera-reparatur.jpg`
 - `public/images/willhaben.jpg`
 
 ### Beispiel 1 - Hero-Bild ersetzen
 
-Neue Datei hochladen als:
-
-- `public/images/store-image-in.jpg`
-
-Dann wird das neue Bild automatisch im Hero genutzt.
+Exportieren Sie das neue Bild als WebP im Format 16:9 und ersetzen Sie `public/images/store-image-in.webp`.
+Wenn auch die Link-Vorschau dasselbe Motiv zeigen soll, exportieren Sie zusätzlich ein JPEG und ersetzen Sie `public/images/store-image-in.jpg`.
+Das Ändern der Dateiendung allein wandelt das Bildformat nicht um.
 
 ### Beispiel 2 - Willhaben-Bild ersetzen
 

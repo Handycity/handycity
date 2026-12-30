@@ -12,6 +12,7 @@ export const CONTENT_FILE_DEFINITIONS = [
   { file: 'calculator.yaml', label: 'Calculator and Bonus', sections: ['calculator', 'geraeteRetterPraemie'] },
   { file: 'sales.yaml', label: 'Willhaben and Sales', sections: ['willhaben'] },
   { file: 'faq.yaml', label: 'FAQ', sections: ['faq'] },
+  { file: 'kundenkarte.yaml', label: 'Customer Loyalty Card', sections: ['kundenkarte'] },
   { file: 'legal.yaml', label: 'Legal Pages', sections: ['impressum', 'datenschutz'] }
 ];
 

@@ -1,0 +1,24 @@
+---
+import type { Kundenkarte } from '../lib/content-types';
+import { formatEuro, stampCount } from '../lib/kundenkarte.mjs';
+
+interface Props { data: Kundenkarte }
+const { data } = Astro.props;
+---
+<p>
+  <span class="sr-only">{data.rulesHeadline}. </span>
+  Bei einem {data.wording.purchase}{' '}
+  {data.stampRules.map((rule, index) => (
+    <Fragment>
+      {index > 0 && (rule.comparison === 'ab' ? ', ' : ', bei ')}
+      <b>{rule.comparison} {formatEuro(rule.amount)}</b>
+      {index === 0 ? ' erhalten Sie ' : ' sind es '}
+      <b>{stampCount(rule.stamps, data.wording)}</b>
+    </Fragment>
+  ))}.
+</p>
+<style>
+  p { color: #526070; font-size: 1.1875rem; line-height: 1.65; max-width: 440px; text-wrap: pretty; }
+  b { color: #1d2129; font-weight: 620; }
+  @media (max-width: 850px) { p { font-size: 1rem; line-height: 1.55; } }
+</style>

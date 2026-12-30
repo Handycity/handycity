@@ -163,26 +163,20 @@ breaks the chain silently. See §6.3.
 
 ### 3.4 `assets:validate` — **FIXED** (`3a6e995`)
 
-It required `handycity_logo_v1.png` while the header uses
-`handycity_logo_transparent.png` — deleting the real logo passed CI. Now derives
-the required set from assets the built pages actually reference. Runs after the
-build; workflow ordering updated accordingly.
+The earlier hard-coded logo test checked an obsolete filename. The current header
+uses `handycity_logo.png`. Validation now derives required files from the built
+pages, including generated stylesheets and local image candidates.
 
 ---
 
 ## 4. Outstanding — phase 4, performance
 
-- **LCP image**: `store-image-in.jpg` (392 KB) is preloaded and used as the hero
-  background. `store-image-in.webp` — same 1440×810, **236 KB** — already exists
-  in the repo and is referenced by nothing. 40 % off the most important byte.
-- **24/24 `<img>` ship without `width`/`height`** → layout shift on every one.
-  CLS is a ranking factor for a business found through local search.
+- The hero now preloads `store-image-in.webp` with high fetch priority and
+  provides dimensions of 1440 × 810. Social previews use `store-image-in.jpg`.
+  See the [owner guide](../OWNER_GUIDE.md#7-bilder-austauschen) for current filenames.
 - **No `srcset`** — the hero is served at full width to a 375 px phone.
-- **`Hero.astro` lacks `fetchpriority="high"`** on the element itself.
-- All images live in `public/` as raw `<img>`, so Astro's asset pipeline
-  (hashing, format negotiation, automatic dimensions) is unused. Moving them to
-  `src/assets/` with `<Image>`/`<Picture>` fixes dimensions, formats and `srcset`
-  in one change — the highest-leverage performance work available here.
+- The loyalty card uses Astro's image pipeline. Shop photographs are still
+  served directly from `public/images/`.
 
 ---
 
@@ -191,8 +185,6 @@ build; workflow ordering updated accordingly.
 | Path | Size | Note |
 |---|---|---|
 | `research/` | 1.1 MB | Competitor scrape. **Blocked on decision §2.1** — it is the default input to `sync-phone-expert.mjs`. |
-| `public/images/handycity_logo_v1_wbg.png` | 104 KB | Unreferenced. |
-| `public/images/README.md` | 4 KB | Served at `https://handycity.at/images/README.md`. |
 | `public/.DS_Store`, `public/images/.DS_Store` | 16 KB | Copied into `dist/` on **local** builds only — untracked, so a clean CI checkout has none. Production is unaffected. |
 
 `src/data/content.yaml` (11 585 lines, dead) was removed in `2f638c6` —

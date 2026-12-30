@@ -5,6 +5,7 @@ import Hero from '../components/Hero.astro';
 import TrustBar from '../components/TrustBar.astro';
 import ServicesHub from '../components/ServicesHub.astro';
 import PriceCalculator from '../components/PriceCalculator.astro';
+import PassInvitation from '../components/PassInvitation.astro';
 import GeraeteRetterPraemie from '../components/GeraeteRetterPraemie.astro';
 import Brands from '../components/Brands.astro';
 import Trust from '../components/Trust.astro';
@@ -15,58 +16,41 @@ import FAQ from '../components/FAQ.astro';
 import Location from '../components/Location.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
-import { fetchGoogleReviews } from '../lib/google-places-reviews';
 import { loadContentSync } from '../lib/content-store.mjs';
 import type { Content } from '../lib/content-types';
+import { shopText } from '../lib/shop-text';
 
 const content = loadContentSync() as Content;
-
-let liveReviews = null;
-try {
-  liveReviews = await fetchGoogleReviews({
-    apiKey: import.meta.env.GOOGLE_PLACES_API_KEY,
-    placeId: import.meta.env.GOOGLE_PLACE_ID,
-    placeQuery: `${content.company.name}, ${content.company.address.street}, ${content.company.address.zip} ${content.company.address.city}`,
-    latitude: Number(content.company?.geo?.lat),
-    longitude: Number(content.company?.geo?.lng),
-    language: 'de',
-    maxItems: 6,
-  });
-} catch (error) {
-  console.error('Google reviews fetch failed:', error);
-}
-
-const reviewsData = liveReviews
-  ? {
-      ...content.reviews,
-      ...liveReviews,
-    }
-  : content.reviews;
 
 // The phone-expert import used to be merged in here at render time, which meant
 // those entries bypassed content validation entirely and reached customers with
 // duplicated devices, bare prices and typos. It is now folded into
 // calculator.prices by scripts/normalize-calculator-prices.mjs, so the content
 // store is the single validated source and this page just reads it.
+
+// Questions with a topic belong to a page of their own (the loyalty card's
+// are on /kundenkarte); the homepage FAQ keeps to repairs.
+const homepageFaq = { ...content.faq, items: content.faq.items.filter((item) => !item.topic) };
 ---
-<Layout>
-  <Header company={content.company} />
+<Layout faqItems={homepageFaq.items}>
+  <Header company={content.company} cardLabel={content.kundenkarte.navLabel} />
+  <PassInvitation data={content.kundenkarte} />
   <main id="main">
     <Hero hero={content.hero} company={content.company} hours={content.hours} />
-    <TrustBar trustBar={content.trustBar} reviews={reviewsData} />
+    <TrustBar trustBar={content.trustBar} reviews={content.reviews} />
 
     <ServicesHub services={content.services} willhaben={content.willhaben} />
     <Process process={content.process} />
-    <PriceCalculator calculator={content.calculator} company={content.company} bonus={content.geraeteRetterPraemie} />
+    <PriceCalculator calculator={content.calculator} company={content.company} />
 
     <GeraeteRetterPraemie data={content.geraeteRetterPraemie} />
     <Trust trust={content.trust} />
-    <WillhabenShop willhaben={content.willhaben} />
-    <GoogleReviews reviews={reviewsData} />
-    <FAQ faq={content.faq} />
+    <WillhabenShop willhaben={{ ...content.willhaben, highlights: content.willhaben.highlights.map((text) => shopText(text, content.company)) }} />
+    <GoogleReviews reviews={content.reviews} />
+    <FAQ faq={homepageFaq} />
     <Contact contact={content.contact} company={content.company} hours={content.hours} />
     <Location company={content.company} hours={content.hours} location={content.location} />
     <Brands brands={content.brands} />
   </main>
-  <Footer company={content.company} social={content.social} />
+  <Footer company={content.company} social={content.social} cardLabel={content.kundenkarte.navLabel} />
 </Layout>

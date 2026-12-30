@@ -1,4 +1,5 @@
-import { failOnValidationErrors, normalizeLookupKey, readContent, sortCalculatorPrices, writeContent } from './lib/content-admin.mjs';
+import { failOnValidationErrors, prepareOwnerPrices, readContent, writeContent } from './lib/content-admin.mjs';
+import { entryKey } from './lib/normalize-prices.mjs';
 
 const action = (process.env.ACTION || 'upsert').trim().toLowerCase();
 const brand = (process.env.BRAND || '').trim();
@@ -19,9 +20,9 @@ if (!['upsert', 'remove'].includes(action)) {
 }
 
 const { content } = await readContent();
-const entryKey = normalizeLookupKey(brand, device, repair);
+const target = entryKey({ brand, device, repair });
 const prices = Array.isArray(content.calculator.prices) ? [...content.calculator.prices] : [];
-const index = prices.findIndex((item) => normalizeLookupKey(item.brand, item.device, item.repair) === entryKey);
+const index = prices.findIndex((item) => entryKey(item) === target);
 
 if (action === 'remove') {
   if (index === -1) {
@@ -33,10 +34,13 @@ if (action === 'remove') {
 } else if (index === -1) {
   prices.push({ brand, device, repair, price });
 } else {
-  prices[index] = { ...prices[index], brand, device, repair, price };
+  // A deliberate owner quote confirms even an imported zero under review.
+  prices[index] = { brand, device, repair, price };
 }
 
-content.calculator.prices = sortCalculatorPrices(prices);
+const before = content.calculator.prices;
+content.calculator.prices = prices;
+prepareOwnerPrices(content, before);
 failOnValidationErrors(content);
 await writeContent(content);
 console.log(`${action === 'remove' ? 'Removed' : 'Upserted'} calculator price entry.`);

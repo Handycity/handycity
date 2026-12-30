@@ -1,4 +1,5 @@
 const CLOSED = 'Geschlossen';
+const DAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
 /**
  * Builds the short "Mo–Fr 9:00–18:00 • Sa 9:00–13:00" summary line.
@@ -13,16 +14,15 @@ const CLOSED = 'Geschlossen';
  */
 export function formatHoursLine(hours, { separator = ' • ' } = {}) {
   const list = Array.isArray(hours) ? hours : [];
-  const timeFor = (shortDay) => {
-    const time = list.find((item) => item?.shortDay === shortDay)?.time?.trim();
-    return time && time !== CLOSED ? time : '';
-  };
-
-  const weekday = timeFor('Mo');
-  const saturday = timeFor('Sa');
-
-  return [
-    weekday && `Mo–Fr ${weekday}`,
-    saturday && `Sa ${saturday}`
-  ].filter(Boolean).join(separator);
+  const times = DAYS.map((day) => list.find((entry) => entry?.shortDay === day)?.time?.trim());
+  const groups = [];
+  for (let i = 0; i < DAYS.length; i++) {
+    const time = times[i];
+    if (!time || time === CLOSED) continue;
+    const first = i;
+    while (times[i + 1] === time) i++;
+    const days = first === i ? DAYS[i] : `${DAYS[first]}–${DAYS[i]}`;
+    groups.push(`${days} ${time}`);
+  }
+  return groups.join(separator);
 }

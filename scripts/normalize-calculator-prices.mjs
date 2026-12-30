@@ -36,9 +36,9 @@ const { content } = await readContent();
 const current = Array.isArray(content.calculator?.prices) ? content.calculator.prices : [];
 const imported = loadImportedPrices();
 
-// Curated entries first: on a collision normalizePriceList keeps the
-// currency-formatted side, and these are the owner-maintained ones.
-const { entries, stats } = normalizePriceList([...current, ...imported]);
+const excluded = new Set((content.calculator.excludedPrices ?? []).map(entryKey));
+const eligible = imported.filter((row) => !excluded.has(entryKey(row)));
+const { entries, stats } = normalizePriceList([...current, ...eligible]);
 
 const before = JSON.stringify(current);
 const after = JSON.stringify(entries);

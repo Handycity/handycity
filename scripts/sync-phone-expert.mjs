@@ -9,6 +9,21 @@ const defaultSource = path.resolve(ROOT, 'research', 'phone-experts-repair-data.
 const outDir = path.resolve(ROOT, 'src', 'data', 'phone-expert');
 const outFile = path.join(outDir, 'prices.json');
 
+function priceFromDescription(text) {
+  // Currency is mandatory in prose. Reject partial amounts, e.g. the last
+  // digits of an unsupported thousands format, or more than one candidate.
+  const sides = text
+    .replace(/(\d)\s*(?:bis|oder|[–—−/])\s*(?=\d)/gi, '$1-')
+    .split(/€|\beur(?:o)?\b/i);
+  if (sides.length !== 2) return 'Preis auf Anfrage';
+  const candidates = [
+    sides[0].match(/[\d\s.,'’+-]+$/)?.[0].trim(),
+    sides[1].match(/^[\d\s.,'’+-]+/)?.[0].trim()
+  ].filter((part) => part && /\d/.test(part));
+  return candidates.length === 1 && /^\d+(?:[.,]\d{1,2})?$/.test(candidates[0])
+    ? candidates[0] : 'Preis auf Anfrage';
+}
+
 function normalizeItem(item) {
   if (!item) return null;
   const brand = item.brand || item.manufacturer || item.marke || item.vendor || item.make || '';
@@ -17,12 +32,8 @@ function normalizeItem(item) {
   let price = item.price ?? item.preis ?? item.amount ?? item.cost ?? item.price_eur ?? item.price_euro ?? item.price_eur_string ?? '';
   // Try to extract a numeric price from free-text fields when explicit price fields are missing
   const tryFields = [item.description, item.text, item.notes, item.body, item.price_text, item.detail, item.source_text].filter(Boolean).join('\n');
-  if (!price && tryFields) {
-    const m = tryFields.match(/([0-9]{1,3}(?:[.,][0-9]{1,2})?)(?=\s*(?:€|eur|eur\.|euro)?)/i);
-    if (m) price = m[1];
-  }
-  if (typeof price === 'object') price = price.value || price.amount || '';
-  price = String(price || '').trim();
+  if (typeof price === 'object') price = price.value ?? price.amount ?? '';
+  price = String(price).trim() || priceFromDescription(tryFields);
   if (!brand && !device && !repair) return null;
   return { brand: String(brand).trim(), device: String(device).trim(), repair: String(repair).trim(), price };
 }
@@ -48,7 +59,7 @@ async function loadSource(src) {
 
 async function run() {
   const src = process.env.PHONE_EXPERT_SOURCE || defaultSource;
-  console.log('phone-expert: loading source', src);
+  console.log('Loading repair prices.');
   const input = await loadSource(src);
   if (!input) return;
 
@@ -69,10 +80,10 @@ async function run() {
   await fs.mkdir(outDir, { recursive: true });
   await fs.writeFile(outFile, JSON.stringify(out, null, 2), 'utf8');
   console.log(
-    `phone-expert: wrote ${out.length} entries to ${path.relative(ROOT, outFile)} ` +
+    `Saved ${out.length} repair ${out.length === 1 ? 'price' : 'prices'} ` +
     `(${stats.input} parsed, ${stats.deduped} duplicates merged, ${stats.droppedNoPrice} dropped without a price)`
   );
-  console.log('phone-expert: run "npm run prices:normalize" to fold these into the content store.');
+  console.log('Run "npm run prices:normalize" to update the calculator.');
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('sync-phone-expert.mjs')) {

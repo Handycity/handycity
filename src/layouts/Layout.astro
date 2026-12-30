@@ -1,7 +1,24 @@
 ---
 import '../styles/global.css';
 import { loadContentSync } from '../lib/content-store.mjs';
-import type { Content } from '../lib/content-types';
+import type { Content, FaqItem } from '../lib/content-types';
+import { summarizeRules } from '../lib/kundenkarte.mjs';
+import { embeddedJson } from '../lib/embedded-json.mjs';
+import { shopText } from '../lib/shop-text';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path below site.url, e.g. "/kundenkarte". Omitted for the homepage. */
+  path?: string;
+  /** Only the homepage shows the hero image; elsewhere the preload fetches a picture nobody sees. */
+  preloadHero?: boolean;
+  /** The questions this page shows. FAQPage markup has to describe exactly
+   *  those, so each page passes its own; none means no markup. */
+  faqItems?: FaqItem[];
+  /** Pages without Alpine components should not download it. */
+  alpine?: boolean;
+}
 
 const content = loadContentSync() as Content;
 
@@ -14,7 +31,18 @@ function parseOpeningHours(time: string) {
   };
 }
 
-const { site, company } = content;
+const { site, company, kundenkarte } = content;
+const {
+  title = shopText(site.title, company),
+  description = shopText(site.description, company),
+  path,
+  preloadHero = true,
+  faqItems = [],
+  alpine = true
+} = Astro.props;
+// Query strings (?src=schaufenster) never reach the canonical: every entry
+// point is the same page, and search engines should index it once.
+const canonicalUrl = path ? `${site.url}${path}` : site.url;
 const socialImageUrl = `${site.url}/images/store-image-in.jpg`;
 const schemaLocalBusiness = {
   "@context": "https://schema.org",
@@ -36,8 +64,8 @@ const schemaLocalBusiness = {
     "latitude": company.geo.lat,
     "longitude": company.geo.lng
   },
-  "openingHoursSpecification": content.hours.filter((h: any) => h.time !== 'Geschlossen').map((h: any) => {
-    const dayMap: Record<string, string> = { Montag: 'Monday', Dienstag: 'Tuesday', Mittwoch: 'Wednesday', Donnerstag: 'Thursday', Freitag: 'Friday', Samstag: 'Saturday' };
+  "openingHoursSpecification": content.hours.filter((h) => h.time.trim() !== 'Geschlossen').map((h) => {
+    const dayMap: Record<string, string> = { Montag: 'Monday', Dienstag: 'Tuesday', Mittwoch: 'Wednesday', Donnerstag: 'Thursday', Freitag: 'Friday', Samstag: 'Saturday', Sonntag: 'Sunday' };
     const { open, close } = parseOpeningHours(h.time);
     return {
       "@type": "OpeningHoursSpecification",
@@ -48,13 +76,29 @@ const schemaLocalBusiness = {
   }),
   "priceRange": "€",
   "image": socialImageUrl,
-  "description": site.description
+  "description": shopText(site.description, company),
+  // MemberProgram is schema.org's type for a loyalty programme offered by an
+  // Organization. Deliberately left out: membershipPointsEarned, which means
+  // points per currency unit and cannot express "1 stamp from 25 €"; and any
+  // Offer for the reward, which would claim a price the shop does not charge.
+  // No hasTierRequirement, because joining is free.
+  "hasMemberProgram": {
+    "@type": "MemberProgram",
+    "name": kundenkarte.programName,
+    "description": `${kundenkarte.intro} ${summarizeRules(kundenkarte)}`,
+    "url": `${site.url}/kundenkarte`,
+    "hasTiers": {
+      "@type": "MemberProgramTier",
+      "name": kundenkarte.programName,
+      "hasTierBenefit": "https://schema.org/TierBenefitLoyaltyPoints"
+    }
+  }
 };
 
 const schemaFAQ = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "mainEntity": content.faq.items.map((item: any) => ({
+  "mainEntity": faqItems.map((item) => ({
     "@type": "Question",
     "name": item.question,
     "acceptedAnswer": {
@@ -69,34 +113,36 @@ const schemaFAQ = {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{site.title}</title>
-  <meta name="description" content={site.description} />
-  <link rel="canonical" href={site.url} />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalUrl} />
 
   {/* Must stay in step with the hero image in Hero.astro, or this preload
       fetches a second copy instead of priming the one the page renders.
       og:image below stays JPEG: social scrapers handle WebP inconsistently. */}
-  <link rel="preload" as="image" type="image/webp" href={`${import.meta.env.BASE_URL}images/store-image-in.webp`} fetchpriority="high" />
+  {preloadHero && (
+    <link rel="preload" as="image" type="image/webp" href={`${import.meta.env.BASE_URL}images/store-image-in.webp`} fetchpriority="high" />
+  )}
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content={site.title} />
-  <meta property="og:description" content={site.description} />
-  <meta property="og:url" content={site.url} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalUrl} />
   <meta property="og:image" content={socialImageUrl} />
-  <meta property="og:image:alt" content={`${company.name} Smartphone-Reparatur in Klagenfurt`} />
+  <meta property="og:image:alt" content={`${company.name} Smartphone-Reparatur in ${company.address.city}`} />
   <meta property="og:locale" content={site.locale} />
   <meta property="og:site_name" content={company.name} />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content={site.title} />
-  <meta name="twitter:description" content={site.description} />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={socialImageUrl} />
 
   <!-- Schema.org -->
-  <script type="application/ld+json" set:html={JSON.stringify(schemaLocalBusiness)} />
-  <script type="application/ld+json" set:html={JSON.stringify(schemaFAQ)} />
+  <script is:inline type="application/ld+json" set:html={embeddedJson(schemaLocalBusiness)} />
+  {faqItems.length > 0 && <script is:inline type="application/ld+json" set:html={embeddedJson(schemaFAQ)} />}
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
@@ -105,8 +151,11 @@ const schemaFAQ = {
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
   <slot />
 	
-  <!-- Alpine.js -->
-  <script defer src={`${import.meta.env.BASE_URL}vendor/alpine-collapse.min.js`}></script>
-  <script defer src={`${import.meta.env.BASE_URL}vendor/alpine.min.js`}></script>
+  {alpine && (
+    <>
+      <script is:inline defer src={`${import.meta.env.BASE_URL}vendor/alpine-collapse.min.js`}></script>
+      <script is:inline defer src={`${import.meta.env.BASE_URL}vendor/alpine.min.js`}></script>
+    </>
+  )}
 </body>
 </html>

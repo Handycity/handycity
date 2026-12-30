@@ -1,9 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {
-  CONTENT_FILE_DEFINITIONS,
   clearContentCache,
-  getContentFiles,
   isContentDirectory,
   loadContent,
   resolveContentSource,
@@ -11,6 +9,7 @@ import {
   splitContentByFile
 } from '../../src/lib/content-store.mjs';
 import { collectContentErrors } from '../../src/lib/content-schema.mjs';
+import { normalizePriceList, trackPriceRemovals } from './normalize-prices.mjs';
 
 const LEGACY_CONTENT_FILE = 'src/data/content.yaml';
 
@@ -105,13 +104,14 @@ export function normalizeLookupKey(...parts) {
   return parts.map((part) => String(part || '').trim().toLowerCase()).join('::');
 }
 
-export function sortCalculatorPrices(prices) {
-  return prices.sort((left, right) => {
-    return normalizeLookupKey(left.brand, left.device, left.repair).localeCompare(
-      normalizeLookupKey(right.brand, right.device, right.repair),
-      'de'
-    );
-  });
+export function prepareOwnerPrices(content, before) {
+  // Import cleanup may combine duplicate keys or skip incomplete entries.
+  // Owner edits must instead be rejected without losing any rows.
+  failOnValidationErrors(content);
+  const { entries, stats } = normalizePriceList(content.calculator.prices);
+  if (stats.deduped || stats.droppedNoPrice) {
+    throw new Error('Invalid or duplicate calculator price after normalization.');
+  }
+  content.calculator.prices = entries;
+  trackPriceRemovals(content.calculator, before);
 }
-
-export { CONTENT_FILE_DEFINITIONS, getContentFiles, isContentDirectory };

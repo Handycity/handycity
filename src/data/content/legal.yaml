@@ -35,7 +35,7 @@ impressum:
 datenschutz:
   headline: Datenschutzerklärung
   content: |
-    Stand: 05.05.2026
+    Stand: 04.12.2026
 
     1) Verantwortlicher
     Handycity A.K. GmbH
@@ -71,20 +71,126 @@ datenschutz:
     Ab diesem Zeitpunkt werden Daten (insbesondere IP-Adresse und technische
     Verbindungsdaten) an Google übertragen.
     Rechtsgrundlage ist Ihre Einwilligung gemäß Art. 6 Abs. 1 lit. a DSGVO.
+    Ihre Auswahl wird in Ihrem Browser im lokalen Speicher (localStorage) unter
+    dem Eintrag "hc-maps-consent" gespeichert, damit die Karte bei späteren
+    Besuchen nicht erneut bestätigt werden muss. Dabei wird kein Cookie gesetzt
+    und die Auswahl wird nicht an uns übermittelt. Sie können die gespeicherte
+    Auswahl löschen, indem Sie die Website-Daten für handycity.at in Ihrem
+    Browser entfernen. Beim nächsten Besuch bleibt die Karte dann zunächst
+    gesperrt, bis Sie sie erneut aktiv laden.
     Datenschutzerklärung von Google: https://policies.google.com/privacy
 
-    5) Externe Inhalte und Verlinkungen
+    5) Kundenkarte „Handycity Pass“
+
+    Die Startseite merkt sich im Sitzungsspeicher dieses Browser-Tabs
+    (sessionStorage, „hc-pass-seen“), ob der Hinweis auf die Kundenkarte
+    schon angezeigt wurde. Der Eintrag enthält nur den Wert „1“, keine
+    persönliche Kennung. Er wird nicht an uns oder an Dritte übertragen.
+
+    Verantwortlich für die Daten Ihrer Kundenkarte ist die Handycity A.K. GmbH
+    (Kontakt siehe Punkt 1). Die technische Plattform betreibt in unserem
+    Auftrag Argjend Syla (Stempari, stempari.at) als Auftragsverarbeiter nach
+    Art. 28 DSGVO. Ihre Kartendaten werden daher auf seiner Plattform
+    gespeichert. Er verarbeitet sie nur nach unserer Weisung und nicht für
+    eigene Zwecke; Grundlage ist ein Auftragsverarbeitungsvertrag mit uns.
+
+    Welche Daten wir verarbeiten:
+    - Ihren Namen und Ihre E-Mail-Adresse, freiwillig auch Ihren Geburtstag und
+      Ihre Telefonnummer, wenn Sie sie angeben;
+    - den Nachweis Ihrer Einwilligung (Zeitpunkt, Wortlaut, aufgerufene Seite,
+      Browsertyp);
+    - Kartennummer, Stempelstand, den Verlauf Ihrer Stempel und Einlösungen mit
+      Zeitpunkt sowie Ihren Empfehlungscode, wenn Sie Freunde einladen;
+    - wenn Sie die Karte auf ein weiteres Handy holen, einen Bestätigungscode
+      per E-Mail; gespeichert werden nur ein Prüfwert des Codes und Ihre
+      Eingaben bis zur Bestätigung, höchstens 15 Minuten lang;
+    - auf karte.stempari.at ein technisch notwendiges Cookie („dc_session“), mit
+      dem Ihr Handy beim Stempeln per Antippen erkannt wird; es gilt 400 Tage
+      ab der letzten Nutzung und lässt sich in Ihrem Browser löschen. Sichern
+      Sie die Karte mit Face ID oder Fingerabdruck, wird nur ein öffentlicher
+      Schlüssel (Passkey) gespeichert; Ihr Gesicht oder Fingerabdruck verlässt
+      Ihr Gerät nicht;
+    - beim Aufruf von karte.stempari.at technische Protokolldaten (IP-Adresse,
+      Zeitpunkt, aufgerufene Adresse, Browser) und Seitenaufrufe für eine
+      Statistik ohne Cookies und ohne Profile.
+
+    Zwecke und Rechtsgrundlagen: Wir führen Ihre Karte und schicken Ihnen
+    Mitteilungen zur Karte in Ihre Wallet, etwa zu Ihrem Stempelstand, zu
+    Aktionen und als Erinnerung, auf Grundlage Ihrer Einwilligung
+    (Art. 6 Abs. 1 lit. a DSGVO), die Sie bei der Anmeldung erteilen; das gilt
+    auch für den freiwilligen Geburtstagsstempel. Sicherheit, Bot-Schutz,
+    Protokolle und die Statistik beruhen auf unserem berechtigten Interesse an
+    einem sicheren und funktionierenden Dienst (Art. 6 Abs. 1 lit. f DSGVO). Den
+    Nachweis Ihrer Einwilligung speichern wir, weil wir ihn erbringen müssen
+    (Art. 7 Abs. 1 DSGVO). Einen Newsletter verschicken wir über die Karte
+    nicht.
+
+    Google Wallet: Nur wenn Sie die Karte selbst zu Google Wallet hinzufügen,
+    übermitteln wir Ihren Namen, Ihre E-Mail-Adresse, die Kartennummer, den
+    Stempelstand und die Gestaltung der Karte an Google (Google Ireland
+    Limited, Gordon House, Barrow Street, Dublin 4, Irland) und halten die
+    Karte dort bei jeder Änderung des Stempelstands aktuell. Für die weitere
+    Verarbeitung in Google Wallet ist Google selbst verantwortlich; Näheres in
+    der Datenschutzerklärung von Google: https://policies.google.com/privacy
+
+    Apple Wallet: Wenn Sie die Karte in Apple Wallet speichern, meldet Ihr
+    iPhone eine Geräte-Kennung und ein Push-Token bei unserem
+    Auftragsverarbeiter an. Ändert sich Ihr Stempelstand, senden wir über den
+    Apple Push Notification Service nur dieses Push-Token und ein
+    Aktualisierungssignal ohne Inhalt; die Kartendaten lädt Ihr iPhone danach
+    direkt bei unserem Auftragsverarbeiter. In der Karte ist der Standort
+    unseres Geschäfts hinterlegt, damit Apple Wallet sie in der Nähe
+    vorschlagen kann; Ihr Standort wird dabei nicht an uns übermittelt. Für die
+    Wallet-App und die Synchronisierung über iCloud ist Apple selbst
+    verantwortlich; Näheres in der Datenschutzerklärung von Apple:
+    https://www.apple.com/legal/privacy/
+
+    Weitere Dienstleister unseres Auftragsverarbeiters:
+    - Supabase Pte. Ltd., Singapur – Datenbank; die Daten liegen in einem
+      Rechenzentrum in Frankfurt am Main.
+    - Vercel Inc., USA – Hosting von karte.stempari.at und der Schnittstellen,
+      ausgeführt in Frankfurt am Main. Für eine Übermittlung in die USA gelten
+      das EU-US Data Privacy Framework bzw. EU-Standardvertragsklauseln.
+    - Resend, USA – Versand von Bestätigungscodes per E-Mail über Server in
+      der EU (Irland). Für eine Übermittlung in die USA gelten das EU-US Data
+      Privacy Framework bzw. EU-Standardvertragsklauseln.
+    - Cloudflare, Inc., USA – Bot-Schutz (Turnstile) beim Absenden des
+      Anmeldeformulars; dabei werden technische Merkmale Ihres Browsers
+      geprüft. Für eine Übermittlung in die USA gilt das EU-US Data Privacy
+      Framework.
+    Unser Personal sieht beim Stempeln Ihren Namen und Ihren Kartenstand. Eine
+    Weitergabe zu Werbezwecken anderer Unternehmen erfolgt nicht.
+
+    Speicherdauer: Wir speichern Ihre Daten, solange Ihre Karte besteht.
+    Widerrufen Sie Ihre Einwilligung oder verlangen Sie die Löschung, machen
+    wir Name, E-Mail-Adresse, Telefonnummer und Geburtstag unverzüglich
+    unkenntlich, sperren die Karte und markieren sie in Ihrer Wallet als
+    ungültig; die gesammelten Stempel verfallen damit. Liegt Ihre Karte 90 Tage
+    in keiner Wallet, weil Sie sie nie hinzugefügt oder wieder entfernt haben,
+    wird sie ebenso automatisch anonymisiert. Anonyme Statistiken (etwa die
+    Zahl der Stempel pro Tag) bleiben erhalten. Technische Protokolle werden
+    nach spätestens 30 Tagen gelöscht, soweit sie nicht zur Aufklärung von
+    Missbrauch benötigt werden.
+
+    Widerruf und Fragen: Ihre Einwilligung können Sie jederzeit mit Wirkung für
+    die Zukunft widerrufen, am einfachsten per E-Mail an die unter Punkt 1
+    genannte Adresse. Ihre Angaben ändern oder die Karte auf ein neues Handy
+    holen können Sie selbst unter „Meine Karten & Einstellungen“ (Link auf der
+    Rückseite Ihrer Karte). Die Karte aus Ihrer Wallet zu entfernen, löscht sie
+    noch nicht sofort, siehe Speicherdauer.
+
+    6) Externe Inhalte und Verlinkungen
 
     In der Willhaben-Sektion werden Angebotsbilder von externen Willhaben-Servern
     geladen. Beim Laden dieser Bilder kann Ihre IP-Adresse an den jeweiligen
     Drittanbieter übertragen werden.
 
-    6) Speicherdauer
+    7) Speicherdauer
 
     Wir speichern personenbezogene Daten nur so lange, wie es für die jeweiligen
     Zwecke erforderlich ist bzw. gesetzliche Aufbewahrungspflichten bestehen.
 
-    7) Ihre Rechte
+    8) Ihre Rechte
 
     Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der
     Verarbeitung, Datenübertragbarkeit und Widerspruch. Wenden Sie sich dazu an

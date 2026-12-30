@@ -25,14 +25,13 @@ if (!url && !title) {
 const { content } = await readContent();
 const offers = Array.isArray(content.willhaben?.offers) ? [...content.willhaben.offers] : [];
 
-const lookupByUrl = url ? normalizeLookupKey(url) : '';
-const lookupByTitle = title ? normalizeLookupKey(title) : '';
-
-const index = offers.findIndex((offer) => {
-  const urlMatch = lookupByUrl && normalizeLookupKey(offer.url) === lookupByUrl;
-  const titleMatch = lookupByTitle && normalizeLookupKey(offer.title) === lookupByTitle;
-  return Boolean(urlMatch || titleMatch);
-});
+const matches = offers.filter((offer) => url
+  ? offer.url === url
+  : normalizeLookupKey(offer.title) === normalizeLookupKey(title));
+if (matches.length > 1) {
+  throw new Error('Ambiguous Willhaben offer. Supply a unique listing URL.');
+}
+const index = offers.indexOf(matches[0]);
 
 if (action === 'remove') {
   if (index === -1) {

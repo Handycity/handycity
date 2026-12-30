@@ -1,4 +1,4 @@
-import { failOnValidationErrors, readContent, writeContent } from './lib/content-admin.mjs';
+import { failOnValidationErrors, prepareOwnerPrices, readContent, writeContent } from './lib/content-admin.mjs';
 
 const ACTION = (process.env.ACTION || '').trim().toLowerCase();
 const TARGET_PATH = (process.env.TARGET_PATH || '').trim();
@@ -121,12 +121,8 @@ function normalizeComparable(value) {
 }
 
 function resolveKeyFields(explicitFields, valueObject) {
-  const fromInput = explicitFields
-    .split(',')
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  if (fromInput.length) return fromInput;
+  if (explicitFields) return explicitFields.split(',').map((part) => part.trim());
+  if (pathParts.join('.') === 'willhaben.offers' && Object.hasOwn(valueObject, 'url')) return ['url'];
 
   const candidates = ['id', 'slug', 'name', 'title', 'question', 'brand', 'device', 'repair', 'day', 'step'];
   const inferred = candidates.filter((field) => Object.prototype.hasOwnProperty.call(valueObject, field));
@@ -135,8 +131,29 @@ function resolveKeyFields(explicitFields, valueObject) {
   throw new Error('KEY_FIELDS missing and no inferable key fields found in VALUE_JSON.');
 }
 
+function findUniqueIndex(list, item) {
+  const fields = resolveKeyFields(KEY_FIELDS_RAW, item);
+  const hasKey = (row, field) => row && Object.hasOwn(row, field)
+    && ['string', 'number', 'boolean'].includes(typeof row[field]) && normalizeComparable(row[field]) !== '';
+
+  for (const field of fields) {
+    if (!field || !hasKey(item, field) || (list.length && !list.some((row) => hasKey(row, field)))) {
+      throw new Error(`KEY_FIELDS: "${field}" must identify a non-empty value in VALUE_JSON and the target list.`);
+    }
+  }
+
+  let index = -1;
+  for (const [i, entry] of list.entries()) {
+    if (!fields.every((field) => hasKey(entry, field) && normalizeComparable(entry[field]) === normalizeComparable(item[field]))) continue;
+    if (index !== -1) throw new Error('KEY_FIELDS match multiple rows. Supply a unique key.');
+    index = i;
+  }
+  return index;
+}
+
 const { content } = await readContent();
 const pathParts = parsePath(TARGET_PATH);
+const before = pathParts[0] === 'calculator' ? structuredClone(content.calculator.prices) : null;
 
 if (ACTION === 'set') {
   const value = parseJsonLike(RAW_VALUE, { allowPlainString: true });
@@ -144,6 +161,9 @@ if (ACTION === 'set') {
     throw new Error('VALUE_JSON is required for ACTION=set.');
   }
   setAtPath(content, pathParts, value);
+  if (/^calculator\.prices\.\d+\.price$/.test(pathParts.join('.'))) {
+    delete content.calculator.prices[pathParts[2]].pendingReview;
+  }
 }
 
 if (ACTION === 'remove') {
@@ -166,16 +186,15 @@ if (ACTION === 'list_upsert') {
     throw new Error(`TARGET_PATH "${TARGET_PATH}" is not an array.`);
   }
 
-  const keyFields = resolveKeyFields(KEY_FIELDS_RAW, item);
-  const index = list.findIndex((entry) => {
-    if (!entry || typeof entry !== 'object') return false;
-    return keyFields.every((field) => normalizeComparable(entry[field]) === normalizeComparable(item[field]));
-  });
+  const index = findUniqueIndex(list, item);
 
   if (index === -1) {
     list.push(item);
   } else {
     list[index] = { ...list[index], ...item };
+    if (list === content.calculator.prices && Object.hasOwn(item, 'price') && !Object.hasOwn(item, 'pendingReview')) {
+      delete list[index].pendingReview;
+    }
   }
 }
 
@@ -190,16 +209,11 @@ if (ACTION === 'list_remove') {
     throw new Error(`TARGET_PATH "${TARGET_PATH}" is not an array.`);
   }
 
-  const keyFields = resolveKeyFields(KEY_FIELDS_RAW, matcher);
-  const filtered = list.filter((entry) => {
-    if (!entry || typeof entry !== 'object') return true;
-    const isMatch = keyFields.every((field) => normalizeComparable(entry[field]) === normalizeComparable(matcher[field]));
-    return !isMatch;
-  });
-
-  setAtPath(content, pathParts, filtered);
+  const index = findUniqueIndex(list, matcher);
+  if (index !== -1) list.splice(index, 1);
 }
 
+if (before) prepareOwnerPrices(content, before);
 failOnValidationErrors(content);
 await writeContent(content);
 console.log(`Applied ACTION=${ACTION} on TARGET_PATH=${TARGET_PATH}.`);

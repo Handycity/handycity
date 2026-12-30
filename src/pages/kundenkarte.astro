@@ -1,0 +1,219 @@
+---
+/**
+ * The entry point for every link to the loyalty card that Handycity controls:
+ * posters, stickers, the counter display, social profiles, the homepage.
+ *
+ * It exists because everything after it belongs to the provider. On the
+ * provider's Free and Pro plans the passes are signed under the provider's
+ * Apple Pass Type ID, and when the contract ends the cards are blocked and
+ * their QR codes redirect to the provider's site. A printed QR code that
+ * points here keeps working through a provider change: only the links in
+ * kundenkarte.yaml change, nothing is reprinted. Do not replace this page with
+ * a redirect or link straight to the provider from print.
+ *
+ * The site is static, so there is no server-side redirect to fall back on.
+ * The outbound link is the control. There is deliberately no automatic
+ * forward: a timed redirect fails WCAG 2.2.1 unless the visitor can stop it,
+ * nobody can tell when a page has been "read", and this page is where a
+ * customer learns who handles their data before handing it over.
+ *
+ * `?src=schaufenster` and similar values are accepted and ignored. The
+ * canonical URL drops them, so search engines see one page, and printed codes
+ * can carry them today. Nothing reads them yet: the site has no analytics by
+ * design (DECISIONS.md #7), GitHub Pages keeps no logs we can see, and whether
+ * the provider can record a source value is an open question.
+ *
+ * Built as kundenkarte.html (build.format "preserve" in astro.config.mjs), so
+ * GitHub Pages answers https://handycity.at/kundenkarte with 200 rather than
+ * a 301 to /kundenkarte/. The canonical and the sitemap use that same URL.
+ */
+import { Image } from 'astro:assets';
+import cardLogo from '../assets/kundenkarte/karten-logo.png';
+import Layout from '../layouts/Layout.astro';
+import SubpageHeader from '../components/SubpageHeader.astro';
+import SubpageFooter from '../components/SubpageFooter.astro';
+import KundenkartePreview from '../components/KundenkartePreview.astro';
+import KundenkarteTiers from '../components/KundenkarteTiers.astro';
+import { loadContentSync } from '../lib/content-store.mjs';
+import type { Content } from '../lib/content-types';
+import { stampCount, stampRuleCondition } from '../lib/kundenkarte.mjs';
+import { shopText } from '../lib/shop-text';
+
+const content = loadContentSync() as Content;
+const { kundenkarte: data, company, faq } = content;
+const threshold = `Stempel sammeln beim ${stampRuleCondition(data.stampRules[0], data.wording)}.`;
+const count = stampCount(data.stampsRequired, data.wording);
+const headline = data.headline.replaceAll('{stamps}', count);
+const city = shopText('{shortCity}', company);
+const questions = faq.items.filter((item) => item.topic === data.page.faqTopic);
+const PRIVACY_POLICY = 'Datenschutzerklärung';
+---
+<Layout
+  title={shopText(data.page.title, company)}
+  description={`${threshold} ${shopText(data.page.description, company)}`}
+  path="/kundenkarte"
+  preloadHero={false}
+  faqItems={questions}
+  alpine={false}
+>
+  <div class="pass-page">
+    <SubpageHeader width="max-w-5xl" />
+    <main id="main">
+      <section class="intro" aria-labelledby="kk-title">
+        <div class="layout">
+          <div class="copy">
+            <div class="eyebrow">{data.programName}</div>
+            <h1 id="kk-title">
+              {headline}{' '}
+              <em>{!data.headline.includes('{stamps}') && `${count} · `}{data.reward}{/[.!?]$/.test(data.reward) ? '' : '.'}</em>
+            </h1>
+            <KundenkarteTiers data={data} />
+          </div>
+          <KundenkartePreview data={data} city={city} />
+          <div class="actions">
+            <a href={data.links.join} class="join" data-join-cta>
+              {data.cta.join}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+            </a>
+            <p>{data.joinNote}<br />{data.intro}</p>
+            <a class="manage" href={data.links.selfService}>
+              {data.cta.selfService}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="how" id="ablauf" aria-labelledby="ablauf-titel">
+        <h2 id="ablauf-titel">{data.stepsHeadline}</h2>
+        <ol>
+          {data.steps.map((step) => (
+            <li>
+              <span aria-hidden="true">{step.step}</span>
+              <h3>{step.title}</h3>
+              <p>{step.description}</p>
+            </li>
+          ))}
+        </ol>
+        {data.bonusRules.length > 0 && (
+          <section aria-labelledby="bonus">
+            <h2 id="bonus">{data.bonusHeadline}</h2>
+            {data.bonusRules.map((rule) => (
+              <p><strong>{rule.label} · +{stampCount(rule.stamps, data.wording)}</strong>{' '}{rule.note}</p>
+            ))}
+          </section>
+        )}
+        <p class="terms">
+          <a href={data.links.terms}>{data.cta.terms}</a>
+          <a href={`${import.meta.env.BASE_URL}datenschutz`}>{PRIVACY_POLICY}</a>
+        </p>
+      </section>
+
+    {questions.length > 0 && (
+      <section class="mx-auto max-w-3xl px-4 py-16 md:py-20" aria-labelledby="fragen">
+        <h2 id="fragen" class="text-3xl font-bold tracking-tight text-ink">{data.page.faqHeadline}</h2>
+        {/* <details> needs no script, so the answers open with JavaScript off. */}
+        <div class="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+          {questions.map((item) => (
+            <details class="group">
+              <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-semibold text-ink hover:text-brand focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+                {item.question}
+                <span class="relative h-4 w-4 shrink-0 text-brand" aria-hidden="true">
+                  <span class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded bg-current"></span>
+                  <span class="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded bg-current transition-transform group-open:scale-y-0 motion-reduce:transition-none"></span>
+                </span>
+              </summary>
+              <p class="px-6 pb-5 leading-7 text-slate-600">
+                {/* The data questions point to the privacy policy by name; the
+                    name becomes the link, so the answers stay plain content. */}
+                {item.answer.split(PRIVACY_POLICY).map((part, i, parts) => (
+                  <Fragment>
+                    {part}
+                    {i < parts.length - 1 && (
+                      <a href={`${import.meta.env.BASE_URL}datenschutz`} class="font-medium text-brand underline underline-offset-4 hover:text-brand-light">{PRIVACY_POLICY}</a>
+                    )}
+                  </Fragment>
+                ))}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+      <section class="help" aria-labelledby="los">
+        <div>
+          <Image src={cardLogo} alt="" width={84} class="mx-auto mb-4" />
+          <h2 id="los">{data.closingHeadline}</h2>
+          <p class="mb-5 text-slate-600">{data.highlights.join(' · ')}</p>
+          <p><strong>{data.requirements.headline}</strong></p>
+          <ul>{data.requirements.items.map((item) => <li>{item}</li>)}</ul>
+          <a class="join" href={data.links.join} data-join-cta>{data.cta.join}</a>
+          <p>{data.selfServiceNote}{' '}<a class="manage" href={data.links.selfService}>{data.cta.selfService}</a></p>
+        </div>
+      </section>
+    </main>
+    <SubpageFooter legalName={company.legalName} width="max-w-5xl" />
+  </div>
+</Layout>
+
+<style>
+  .pass-page { color: #1d2129; line-height: 1.55; overflow-wrap: anywhere; }
+  .pass-page :global(header > div), .layout, .how { width: min(1088px, calc(100% - 96px)); max-width: none; margin: auto; }
+  .pass-page :global(header > div) { padding: 0; height: 72px; }
+  .pass-page :global(header img) { width: 84px; height: auto; }
+  .pass-page :global(a:focus-visible) { outline: 3px solid var(--color-brand); outline-offset: 3px; }
+  .pass-page :global(a:hover) { text-decoration: underline; }
+  .intro { background: #fbf9f6; border-bottom: 1px solid #ede7e2; }
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    grid-template-areas: "copy art" "action art"; column-gap: 5%; padding: 72px 0;
+  }
+  .copy { grid-area: copy; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 12px; color: var(--color-brand); font-size: .8125rem;
+    font-weight: 730; letter-spacing: .13em; text-transform: uppercase;
+  }
+  .eyebrow::before { content: ''; background: var(--color-brand); height: 2px; width: 28px; }
+  h1 { font-size: clamp(2.125rem, 4.35vw, 3.375rem); line-height: 1.09; letter-spacing: -.049em; margin: 16px 0 22px; font-weight: 730; }
+  h1 em { display: block; font-style: normal; color: var(--color-brand); text-wrap: balance; }
+  .actions { grid-area: action; margin-top: 28px; }
+  .actions p { font-size: .875rem; margin: 14px 0 6px; color: #526070; }
+  .join, .manage { display: inline-flex; align-items: center; justify-content: center; max-width: 100%; }
+  .join { min-height: 54px; padding: 8px 26px; border-radius: 12px; background: var(--color-brand); color: white; font-weight: 650; font-size: 1.0625rem; gap: 16px; }
+  .join:hover { background: var(--color-brand-dark); }
+  .manage { min-height: 44px; gap: 6px; font-size: .9375rem; font-weight: 650; color: var(--color-brand); }
+  .how { padding: 60px 0; border-bottom: 1px solid #e4e6ea; }
+  h2 { font-size: 2.125rem; font-weight: 700; line-height: 1.16; letter-spacing: -.04em; }
+  .how h2, .help h2 { margin: 0 0 28px; }
+  .how ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-bottom: 52px; }
+  .how li { position: relative; padding-left: 52px; }
+  .how li span {
+    display: grid; place-items: center; position: absolute; left: 0; top: -3px; width: 36px;
+    height: 36px; border-radius: 50%; background: #f9eeee; color: var(--color-brand); font-weight: 650;
+  }
+  .how li h3 { font-weight: 700; font-size: 1.125rem; }
+  .how p { max-width: 46rem; margin: 5px 0 15px; color: #526070; }
+  .how strong { color: #1d2129; }
+  .terms { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+  .terms a { color: var(--color-brand); text-decoration: underline; text-underline-offset: .2em; }
+  .help { background: #fbf9f6; text-align: center; padding: 48px 20px; }
+  .help > div { max-width: 35rem; margin: auto; }
+  .help .join { margin: 24px 0; }
+  @media (max-width: 850px) {
+    .layout { display: flex; flex-direction: column; padding: 36px 0 32px; width: min(490px, calc(100% - 40px)); }
+    .pass-page :global(header > div), .how { width: min(620px, calc(100% - 40px)); }
+    .pass-page :global(header > div) { height: 64px; }
+    .pass-page :global(header img) { width: 74px; }
+    .eyebrow { font-size: .75rem; }
+    h1 { font-size: clamp(1.6875rem, 9vw, 2.75rem); margin: 12px 0 14px; line-height: 1.1; }
+    .actions { margin-top: 22px; text-align: center; }
+    .actions p { margin: 12px 0 3px; font-size: .8125rem; }
+    .join { width: 100%; min-height: 50px; }
+    .manage { font-size: .875rem; }
+    .how { padding: 32px 0; }
+    .how ol { grid-template-columns: 1fr; gap: 16px; }
+    h2 { font-size: 1.6875rem; }
+  }
+  @media (max-width: 364px) { .layout { padding-top: 24px; } .actions { margin-top: 15px; } }
+</style>

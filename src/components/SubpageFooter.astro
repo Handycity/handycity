@@ -1,0 +1,16 @@
+---
+interface Props {
+  legalName: string;
+  /** Match the page's content column, so the footer lines up with it. */
+  width?: 'max-w-3xl' | 'max-w-5xl';
+}
+
+const { legalName, width = 'max-w-3xl' } = Astro.props;
+---
+<footer class="border-t border-slate-200 bg-slate-50">
+  <div class:list={[width, "mx-auto px-4 py-6 text-center text-xs text-slate-500"]}>
+    © {new Date().getFullYear()} {legalName}. Alle Rechte vorbehalten. ·
+    <a href={`${import.meta.env.BASE_URL}impressum`} class="hover:text-brand">Impressum</a> ·
+    <a href={`${import.meta.env.BASE_URL}datenschutz`} class="hover:text-brand">Datenschutz</a>
+  </div>
+</footer>

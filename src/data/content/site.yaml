@@ -6,8 +6,8 @@
 # ============================================================
 
 site:
-  title: Handy & Tablet Reparatur Klagenfurt | Handycity
-  description: Professionelle Handy & Tablet Reparatur in Klagenfurt. Display, Akku, Kamera & mehr – schnell und zuverlässig. Geräte-Retter-Prämie Partnerbetrieb. ✆ +43 463 918559
+  title: Handy & Tablet Reparatur {shortCity} | Handycity
+  description: Professionelle Handy & Tablet Reparatur in {shortCity}. Display, Akku, Kamera & mehr – schnell und zuverlässig. ✆ {phone}
   url: https://handycity.at
   locale: de_AT
   language: de-AT

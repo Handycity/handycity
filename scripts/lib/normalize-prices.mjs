@@ -74,19 +74,29 @@ export function normalizePrice(price) {
 }
 
 export function entryKey(entry) {
-  return [entry.brand, entry.device, entry.repair]
-    .map((part) => String(part ?? '').trim().toLowerCase())
+  return [normalizeBrand(entry.brand), normalizeDevice(entry.device), normalizeRepair(entry.repair)]
+    .map((part) => part.toLowerCase())
     .join('::');
 }
 
-function hasCurrency(entry) {
-  return /€/.test(String(entry?.price ?? ''));
+// Record removals by canonical key, so a later import cannot restore them.
+// Explicitly re-adding a price through either owner editor clears its exclusion.
+export function trackPriceRemovals(calculator, before) {
+  const present = new Set(calculator.prices.map(entryKey));
+  const exclusions = new Map();
+  for (const row of [...(calculator.excludedPrices ?? []), ...before]) {
+    const key = entryKey(row);
+    if (!present.has(key)) {
+      const { brand, device, repair } = row;
+      exclusions.set(key, { brand, device, repair });
+    }
+  }
+  if (exclusions.size || calculator.excludedPrices) calculator.excludedPrices = [...exclusions.values()];
 }
 
 /**
  * Normalises every entry, drops those without a price, and collapses
- * duplicates. Where two entries collide the one that already carries a
- * currency-formatted price wins, because that is the owner-curated side.
+ * duplicates. Pass owner entries first so their quotes always take priority.
  *
  * @returns {{ entries: object[], stats: object }}
  */
@@ -101,7 +111,8 @@ export function normalizePriceList(entries) {
       brand: normalizeBrand(raw?.brand),
       device: normalizeDevice(raw?.device),
       repair: normalizeRepair(raw?.repair),
-      price: normalizePrice(raw?.price)
+      price: normalizePrice(raw?.price),
+      ...(raw?.pendingReview === true ? { pendingReview: true } : {})
     };
 
     if (!normalized.brand || !normalized.device || !normalized.repair || !normalized.price) {
@@ -119,22 +130,11 @@ export function normalizePriceList(entries) {
     }
 
     const key = entryKey(normalized);
-    const existing = byKey.get(key);
-
-    if (!existing) {
-      byKey.set(key, normalized);
-      continue;
-    }
-
-    stats.deduped += 1;
-    if (!hasCurrency(existing) && hasCurrency(normalized)) {
-      byKey.set(key, normalized);
-    }
+    if (byKey.has(key)) stats.deduped += 1;
+    else byKey.set(key, normalized);
   }
 
-  const entriesOut = [...byKey.values()].sort((left, right) =>
-    entryKey(left).localeCompare(entryKey(right), 'de')
-  );
+  const entriesOut = [...byKey].sort(([left], [right]) => left.localeCompare(right, 'de')).map(([, row]) => row);
 
   stats.output = entriesOut.length;
   return { entries: entriesOut, stats };

@@ -4,14 +4,22 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const DIST_DIR = 'dist';
-const ASSET_PREFIXES = ['images', 'brands', 'vendor'];
+const LOCAL_ASSET = /^\/(?:_astro\/|images\/|brands\/|vendor\/|favicon\.\w+$)/;
+const ASSET_ATTRIBUTE = /\s(src|href|srcset|imagesrcset)\s*=\s*(["'])(.*?)\2/gis;
 
-// Matches local asset references in the built HTML: src="/images/x.jpg",
-// href="/favicon.svg", and the srcset/preload variants Astro emits.
-const ASSET_REFERENCE = new RegExp(
-  `(?:src|href)="(/(?:${ASSET_PREFIXES.join('|')})/[^"]+|/favicon\\.[a-z]+)"`,
-  'g'
-);
+function* assetPaths(html, htmlFile) {
+  const base = new URL(path.relative(DIST_DIR, htmlFile), 'https://build.invalid/');
+  for (const [, attribute, , value] of html.matchAll(ASSET_ATTRIBUTE)) {
+    const candidates = /srcset$/i.test(attribute)
+      ? value.split(',').map((part) => part.trim().split(/\s+/, 1)[0])
+      : [value];
+    for (const candidate of candidates) {
+      if (!candidate || !URL.canParse(candidate, base)) continue;
+      const { origin, pathname } = new URL(candidate, base);
+      if (origin === base.origin && LOCAL_ASSET.test(pathname)) yield pathname;
+    }
+  }
+}
 
 async function collectHtmlFiles(dir) {
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -43,8 +51,7 @@ if (!htmlFiles.length) {
 const referenced = new Map();
 for (const htmlFile of htmlFiles) {
   const html = await fs.readFile(htmlFile, 'utf8');
-  for (const match of html.matchAll(ASSET_REFERENCE)) {
-    const assetPath = match[1];
+  for (const assetPath of assetPaths(html, htmlFile)) {
     if (!referenced.has(assetPath)) {
       referenced.set(assetPath, htmlFile);
     }
@@ -57,7 +64,7 @@ if (!referenced.size) {
 
 const missing = [];
 for (const [assetPath, sourceFile] of referenced) {
-  if (!fsSync.existsSync(path.join(DIST_DIR, assetPath))) {
+  if (!fsSync.statSync(path.join(DIST_DIR, assetPath), { throwIfNoEntry: false })?.isFile()) {
     missing.push(`${assetPath} (referenced by ${sourceFile})`);
   }
 }

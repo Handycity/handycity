@@ -38,37 +38,35 @@ jobs:
     env:
       TZ: Europe/Vienna
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - run: npm ci
 
-      - id: sync
+      - name: Refresh the saved reviews
         env:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
           GOOGLE_PLACE_ID: ${{ github.event.inputs.place_id }}
           GOOGLE_PLACE_QUERY: ${{ github.event.inputs.place_query }}
           GOOGLE_LANGUAGE: ${{ github.event.inputs.language }}
           GOOGLE_REVIEWS_MAX_ITEMS: ${{ github.event.inputs.max_items }}
+        run: node scripts/save-google-reviews-backup.mjs
+
+      - id: sync
         run: |
-          if [ -z "${GOOGLE_PLACES_API_KEY}" ]; then
-            echo "GOOGLE_PLACES_API_KEY is missing. Add it to repository secrets."
-            exit 1
-          fi
-
-          npm run owner:sync:google
-          npm run content:validate
-          ASTRO_TELEMETRY_DISABLED=1 PUBLIC_SITE_BASE=/ npm run build
-          npm run assets:validate
-
-          if git diff --quiet; then
+          printf 'Daten geprüft am %s UTC.\n' "$(date -u '+%Y-%m-%d %H:%M')" >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- src/data/content; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+
+          npm run content:validate
+          ASTRO_TELEMETRY_DISABLED=1 PUBLIC_SITE_BASE=/ npm run build
+          npm run assets:validate
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

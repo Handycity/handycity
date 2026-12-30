@@ -107,7 +107,9 @@ const mapsDirections = `https://www.google.com/maps/dir/?api=1&destination=${com
             {hours.map((item) => (
               <div class="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm">
                 <span class="font-medium text-slate-200">{item.day}</span>
-                <span class={`${item.time === 'Geschlossen' ? 'text-slate-500' : 'font-semibold text-white'}`}>{item.time}</span>
+                {/* slate-500 measured 3.89:1 on this dark panel; slate-400 is 7.05:1
+                    and still reads as visibly muted against the open days. */}
+                <span class={`${item.time === 'Geschlossen' ? 'text-slate-400' : 'font-semibold text-white'}`}>{item.time}</span>
               </div>
             ))}
           </div>

@@ -14,48 +14,106 @@ on:
       - Owner Update FAQ Item
       - Owner Update Willhaben Offer
       - Owner Update Content Advanced
+      - Owner Update Kundenkarte
       - Sync Willhaben Offers
       - Sync Google Reviews Backup
-      - Sync Phone-Expert Data
+      - Refresh Repair Prices
     types:
       - completed
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  # A completed owner job with the same starting SHA did not advance main.
+  # Give skipped runs their own group so they cannot displace a pending release.
+  group: ${{ (github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha != github.sha))) && 'pages' || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
+  gate:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha != github.sha))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      publish: ${{ steps.history.outputs.publish }}
+    steps:
+      - id: history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          # A rerun retains its original SHA, even if a newer commit is live.
+          if ! main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha // ""') || [[ -z "$main" ]]; then
+            echo "::error::Unable to verify the current main revision."
+            exit 1
+          fi
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Only a confirmed successful release of this exact commit is a duplicate.
+          # A manual dispatch always rebuilds, even for the current Pages revision.
+          publish=true
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            endpoint="repos/$GITHUB_REPOSITORY/deployments"
+            if latest=$(gh api "$endpoint?environment=github-pages&per_page=1" --jq '.[0] | select(. != null) | [.id, .sha] | @tsv'); then
+              read -r id sha <<< "$latest"
+              if [[ "$id" =~ ^[0-9]+$ && "$sha" == "$GITHUB_SHA" ]]; then
+                if state=$(gh api "$endpoint/$id/statuses?per_page=1" --jq '.[0].state // ""') && [[ "$state" == success ]]; then
+                  publish=false
+                fi
+              fi
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: gate
+    if: needs.gate.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          ref: main
-      - uses: actions/setup-node@v6
+          # For workflow_run this freezes main at the event, not the owner
+          # workflow's starting commit (which predates the content edit).
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm run ci:site
         env:
           ASTRO_TELEMETRY_DISABLED: 1
           PUBLIC_SITE_BASE: /
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: dist/
 
   deploy:
     needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # An environment approval or a deploy-only retry can outlive the build.
+      - name: Confirm that the validated commit is still on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if ! main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha // ""') || [[ -z "$main" || "$main" != "$GITHUB_SHA" ]]; then
+            echo "::error::Cannot confirm this artifact is for the current main revision."
+            exit 1
+          fi
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

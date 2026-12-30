@@ -1,0 +1,169 @@
+---
+import type { Kundenkarte } from '../lib/content-types';
+import { stampCount, formatEuro } from '../lib/kundenkarte.mjs';
+import PassEngraving from './PassEngraving.astro';
+
+interface Props { data: Kundenkarte }
+const { data } = Astro.props;
+const first = data.stampRules[0];
+---
+<aside id="pass" aria-label="Unsere Kundenkarte" hidden>
+  <span class="tiny" aria-hidden="true">
+    <PassEngraving />
+    <b>PASS</b>
+    {data.stampsRequired <= 8 && <span>{Array.from({ length: data.stampsRequired }, () => <i />)}</span>}
+  </span>
+  <div>
+    <b class="label">{data.programName}</b>
+    <p>{stampCount(data.stampsRequired, data.wording)} sammeln. {data.reward}{/[.!?]$/.test(data.reward) ? '' : '.'}</p>
+    <a href={`${import.meta.env.BASE_URL}kundenkarte`}>
+      {first.comparison === 'ab' ? 'Ab' : 'Über'} {formatEuro(first.amount)} sammeln
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+  <button type="button" aria-label="Hinweis schließen">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+</aside>
+
+<script>
+  function invite(notice: HTMLElement) {
+    const key = 'hc-pass-seen';
+    try {
+      if (sessionStorage.getItem(key)) return;
+    } catch { return; }
+
+    const events = new AbortController();
+    const options = { signal: events.signal, passive: true };
+    const menu = document.querySelector('[aria-controls="mobile-menu"]');
+    let shown = false;
+    let remaining = 7000;
+    let started: number | undefined;
+    let timer: number | undefined;
+    let frame = 0;
+    let previous: HTMLElement | null = null;
+
+    function close() {
+      const restore = notice.contains(document.activeElement);
+      notice.hidden = true;
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      events.abort();
+      menuObserver.disconnect();
+      if (restore) previous?.focus({ preventScroll: true });
+    }
+
+    function checkSpace() {
+      frame = 0;
+      if (remaining > 0 || document.hidden) return;
+      const busy = menu?.getAttribute('aria-expanded') === 'true' ||
+        Boolean(document.activeElement?.closest('form, input, textarea, select, [contenteditable], #preisrechner'));
+      // Only the first appearance needs free space. A focused task can hide
+      // the notice temporarily, but scrolling never dismisses it.
+      if (shown) {
+        notice.hidden = busy;
+        return;
+      }
+      if (innerHeight < 520 || busy) return;
+
+      notice.hidden = false;
+      const box = notice.getBoundingClientRect();
+      const controls = document.querySelectorAll('a[href], button, input, select, textarea, summary, iframe, form, #preisrechner');
+      const blocked = box.height > innerHeight / 3 || Array.from(controls).some((control) => {
+        if (notice.contains(control)) return false;
+        const rect = control.getBoundingClientRect();
+        return rect.width && rect.height && rect.right > box.left - 6 && rect.left < box.right + 6 &&
+          rect.bottom > box.top - 6 && rect.top < box.bottom + 6;
+      });
+      if (blocked) {
+        notice.hidden = true;
+        return;
+      }
+      try {
+        // A newer page in this tab may have shown it while this one was cached.
+        if (sessionStorage.getItem(key)) { close(); return; }
+        sessionStorage.setItem(key, '1');
+      } catch { close(); return; }
+      shown = true;
+      window.removeEventListener('scroll', scheduleCheck);
+    }
+
+    function scheduleCheck() {
+      if (remaining <= 0 && !frame) frame = requestAnimationFrame(checkSpace);
+    }
+
+    function visibility() {
+      if (document.hidden) {
+        clearTimeout(timer);
+        if (started !== undefined) remaining = Math.max(0, remaining - (performance.now() - started));
+        started = undefined;
+      } else if (remaining <= 0) {
+        checkSpace();
+      } else if (started === undefined) {
+        started = performance.now();
+        timer = window.setTimeout(() => {
+          remaining = 0;
+          started = undefined;
+          checkSpace();
+        }, remaining);
+      }
+    }
+
+    const menuObserver = new MutationObserver(scheduleCheck);
+    if (menu) menuObserver.observe(menu, { attributes: true, attributeFilter: ['aria-expanded'] });
+    notice.querySelector('button')?.addEventListener('click', close, options);
+    notice.addEventListener('focusin', (event) => {
+      if (event.relatedTarget instanceof HTMLElement && !notice.contains(event.relatedTarget)) previous = event.relatedTarget;
+    }, options);
+    document.addEventListener('keydown', (event) => { if (shown && !notice.hidden && event.key === 'Escape') close(); }, options);
+    document.addEventListener('visibilitychange', visibility, options);
+    document.addEventListener('focusin', scheduleCheck, options);
+    document.addEventListener('focusout', scheduleCheck, options);
+    window.addEventListener('scroll', scheduleCheck, options);
+    window.addEventListener('resize', scheduleCheck, options);
+    // A cached page can otherwise restore an already-seen invitation on Back.
+    window.addEventListener('pagehide', () => { if (shown) close(); }, options);
+    visibility();
+  }
+  const notice = document.getElementById('pass');
+  if (notice) invite(notice);
+</script>
+
+<style>
+  aside[hidden] { display: none; }
+  aside {
+    position: fixed; right: 26px; bottom: 26px; z-index: 39;
+    display: flex; align-items: flex-start; gap: 17px;
+    width: min(404px, calc(100% - 24px)); padding: 20px 44px 13px 20px;
+    color: #1d2129; background: #fffdfb; overflow-wrap: anywhere;
+    border-radius: 17px; border: 1px solid #e8dfdc;
+    box-shadow: 0 12px 40px -4px #21030933, 0 1px 8px #2c050614;
+  }
+  .tiny {
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; overflow: hidden; isolation: isolate; flex: none;
+    width: 58px; aspect-ratio: 1.48; border-radius: 6px; padding: 6px; margin-top: 5px;
+    transform: rotate(-8deg); box-shadow: 0 3px 6px #6c001c30; color: white;
+    background: linear-gradient(120deg, #ad1926, #95121d 55%, #7d101b);
+  }
+  .tiny b { font-size: 8px; line-height: 1; letter-spacing: .11em; }
+  .tiny > span { display: flex; justify-content: space-between; }
+  .tiny i { width: 5px; height: 5px; border: 1px solid #fff9; border-radius: 50%; }
+  .tiny i:last-child { background: white; }
+  .label { display: block; color: var(--color-brand); font-size: .72rem; line-height: 1.3; letter-spacing: .13em; text-transform: uppercase; }
+  p { font-size: 1.0625rem; line-height: 1.33; letter-spacing: -.016em; font-weight: 650; margin: 6px 0 3px; text-wrap: pretty; }
+  a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: .875rem; font-weight: 650; color: var(--color-brand); }
+  a:hover { text-decoration: underline; }
+  button { position: absolute; right: 3px; top: 3px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #56626d; cursor: pointer; }
+  button:hover { background: #f6eeed; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 3px; }
+  @media (max-width: 600px) {
+    aside { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); padding: 16px 42px 8px 16px; gap: 13px; }
+    p { font-size: 1rem; line-height: 1.3; }
+    .tiny { width: 48px; }
+    .tiny b { font-size: 7px; }
+    .tiny i { width: 4px; height: 4px; }
+    a { min-height: 40px; }
+  }
+  @media (max-width: 364px) { .tiny { display: none; } }
+</style>

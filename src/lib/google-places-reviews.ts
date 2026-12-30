@@ -1,14 +1,14 @@
+import { reviewDate } from './saved-dates.mjs';
+
 interface GooglePlacesReview {
   author_name?: string;
   rating?: number;
   text?: string;
   time?: number;
-  relative_time_description?: string;
 }
 
 interface GooglePlacesDetailsResponse {
   status: string;
-  error_message?: string;
   result?: {
     url?: string;
     rating?: number;
@@ -21,7 +21,7 @@ export interface ReviewItem {
   name: string;
   text: string;
   rating: number;
-  date: string;
+  date?: string;
 }
 
 export interface LiveReviewsData {
@@ -49,13 +49,6 @@ function clampRating(rating?: number): number {
   return Math.max(1, Math.min(5, Math.round(rating as number)));
 }
 
-function formatReviewDate(unixSeconds?: number, locale = 'de-AT'): string {
-  if (!Number.isFinite(unixSeconds)) return '';
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(
-    new Date((unixSeconds as number) * 1000)
-  );
-}
-
 function normalizeText(text?: string): string {
   if (!text) return '';
   return text.replace(/\s+/g, ' ').trim();
@@ -63,7 +56,6 @@ function normalizeText(text?: string): string {
 
 interface GoogleFindPlaceResponse {
   status: string;
-  error_message?: string;
   candidates?: Array<{
     place_id?: string;
   }>;
@@ -92,6 +84,8 @@ async function resolvePlaceId({
   }
 
   const response = await fetch(endpoint, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(10_000),
     headers: { Accept: 'application/json' }
   });
 
@@ -101,7 +95,7 @@ async function resolvePlaceId({
 
   const payload = (await response.json()) as GoogleFindPlaceResponse;
   if (payload.status !== 'OK') {
-    throw new Error(payload.error_message || `Google Find Place status: ${payload.status}`);
+    throw new Error('Google place lookup failed.');
   }
 
   return payload.candidates?.[0]?.place_id?.trim() || null;
@@ -136,6 +130,8 @@ export async function fetchGoogleReviews({
   endpoint.searchParams.set('fields', 'url,rating,user_ratings_total,reviews');
 
   const response = await fetch(endpoint, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(10_000),
     headers: { Accept: 'application/json' }
   });
 
@@ -145,21 +141,21 @@ export async function fetchGoogleReviews({
 
   const payload = (await response.json()) as GooglePlacesDetailsResponse;
   if (payload.status !== 'OK' || !payload.result) {
-    throw new Error(payload.error_message || `Google Places status: ${payload.status}`);
+    throw new Error('Google review lookup failed.');
   }
 
   const reviews = Array.isArray(payload.result.reviews) ? payload.result.reviews : [];
-  const locale = language === 'de' ? 'de-AT' : 'en-US';
 
   const items = reviews
     .slice(0, maxItems)
     .map((review, index) => {
       const text = normalizeText(review.text);
+      const date = reviewDate(review.time);
       return {
         name: review.author_name?.trim() || `Google Nutzer ${index + 1}`,
         text,
         rating: clampRating(review.rating),
-        date: review.relative_time_description?.trim() || formatReviewDate(review.time, locale)
+        ...(date ? { date } : {})
       };
     })
     .filter((review) => review.text.length > 0);

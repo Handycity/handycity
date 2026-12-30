@@ -1,0 +1,59 @@
+---
+import type { Kundenkarte } from '../lib/content-types';
+import PassEngraving from './PassEngraving.astro';
+
+interface Props { data: Kundenkarte; city: string }
+const { data, city } = Astro.props;
+const count = data.stampsRequired;
+---
+<figure>
+  <div class="passcard" aria-hidden="true">
+    <PassEngraving />
+    <div class="topline"><b>{data.programName}</b><span>{city}</span></div>
+    <div class="stamps" style={`--slots: ${Math.max(6, Math.min(10, count))}`}>
+      {Array.from({ length: count }, (_, i) => (
+        <i>
+          {i + 1 === count ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16v9H4zM2 8h20v4H2zM12 8v13M12 8C1 8 6 -4 12 8c6-12 11 0 0 0Z"/></svg>
+          ) : i + 1}
+        </i>
+      ))}
+    </div>
+    <div class="footline"><span>Ihre {data.card.labels.reward}</span><strong>{data.reward}</strong></div>
+  </div>
+  <figcaption>{data.card.caption}</figcaption>
+</figure>
+
+<style>
+  figure { grid-area: art; align-self: center; justify-self: center; width: 92%; margin: 0; min-width: 0; }
+  .passcard {
+    display: flex; flex-direction: column; justify-content: space-between; gap: .5rem;
+    position: relative; overflow: hidden; isolation: isolate; container-type: inline-size;
+    aspect-ratio: 1.76; min-height: min-content; border-radius: 22px; border: 1px solid #86111c;
+    padding: 6%; color: white; transform: rotate(-4deg); overflow-wrap: anywhere;
+    background: linear-gradient(120deg, #ad1926, #95121d 55%, #7d101b);
+    box-shadow: inset 0 1px 1px #fff3, 0 26px 36px -17px #57071555, 0 2px 6px #36041424;
+  }
+  .topline, .stamps { display: flex; justify-content: space-between; align-items: center; }
+  .topline { gap: 5%; }
+  .topline b { font-size: 6.1cqw; font-weight: 690; letter-spacing: -.04em; }
+  .topline span { font-size: 2.8cqw; letter-spacing: .17em; font-weight: 600; opacity: .88; text-transform: uppercase; }
+  .stamps { flex-wrap: wrap; row-gap: 1.5cqw; }
+  .stamps i {
+    display: grid; place-items: center; width: calc(82% / var(--slots)); aspect-ratio: 1;
+    border: 1.5px dashed #ffffffab; color: white; border-radius: 50%; background: #fff1;
+    font-size: calc(28cqw / var(--slots)); font-style: normal; font-weight: 580;
+  }
+  .stamps i:last-child { background: #fffcf6; color: var(--color-brand); border: none; }
+  .stamps svg { width: 54%; height: auto; }
+  .footline span, .footline strong { display: block; }
+  .footline span { font-weight: 500; font-size: 3.3cqw; color: #ffebe8; }
+  .footline strong { font-weight: 660; font-size: 5cqw; letter-spacing: -.015em; }
+  figcaption { font-size: .8125rem; color: #526070; text-align: center; margin: 40px 0 0; }
+  @media (max-width: 850px) {
+    figure { margin-top: 30px; max-width: 380px; }
+    .passcard { border-radius: 16px; transform: rotate(-3deg); }
+    figcaption { font-size: .75rem; margin: 22px -10px 0; text-wrap: balance; }
+  }
+  @media (max-width: 364px) { figure { margin-top: 20px; } }
+</style>
