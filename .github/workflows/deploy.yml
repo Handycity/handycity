@@ -35,6 +35,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha != github.sha))
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       deployments: read
     outputs:
       publish: ${{ steps.history.outputs.publish }}
@@ -44,6 +45,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
+          # A rerun retains its original SHA, even if a newer commit is live.
+          if ! main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha // ""') || [[ -z "$main" ]]; then
+            echo "::error::Unable to verify the current main revision."
+            exit 1
+          fi
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Only a confirmed successful release of this exact commit is a duplicate.
           # A manual dispatch always rebuilds, even for the current Pages revision.
           publish=true

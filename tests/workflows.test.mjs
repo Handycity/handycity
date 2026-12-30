@@ -62,23 +62,30 @@ test('finding 33: an unchanged feed skips the build and records its check time',
   }
 });
 
-test('finding 33: skip only a confirmed successful release of this SHA, preserving manual recovery', async (t) => {
+test('finding 33: publish only current main, skip confirmed duplicates and preserve manual recovery', async (t) => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-history-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const gate = deploy.jobs.gate;
-  assert.deepEqual(gate?.permissions, { deployments: 'read' });
+  assert.deepEqual(gate?.permissions, { contents: 'read', deployments: 'read' });
   assert.equal(gate.outputs.publish, '${{ steps.history.outputs.publish }}');
   const command = gate.steps.find((step) => step.id === 'history').run;
-  for (const [history, status, event, publish] of [
+  for (const [history, status, event, publish, main = 'current'] of [
     ['current', 'success', 'workflow_run', false], ['current', 'success', 'push', false],
     ['current', 'success', 'workflow_dispatch', true], ['older', 'success', 'workflow_run', true],
     ['current', 'failure', 'push', true], ['none', '', 'push', true],
-    ['error', '', 'workflow_run', true], ['current', 'error', 'workflow_run', true]
+    ['error', '', 'workflow_run', true], ['current', 'error', 'workflow_run', true],
+    ['newer', 'success', 'push', false, 'newer'],
+    ['newer', 'success', 'workflow_run', false, 'newer'],
+    ['newer', 'success', 'workflow_dispatch', false, 'newer'],
+    ['none', '', 'push', 'fail', 'error'], ['none', '', 'workflow_dispatch', 'fail', 'empty']
   ]) {
     // No executable search path or credentials. Only the shell fixture below serves history.
     const gh = `gh() {
       [[ "$1" == api ]] || return 1
       case "$2" in
+        */git/ref/heads/main)
+          [[ "$MAIN" != error ]] || return 1
+          if [[ "$MAIN" != empty ]]; then printf '%s\\n' "$MAIN"; fi ;;
         */deployments?environment=github-pages*)
           [[ "$HISTORY" != error ]] || return 1
           if [[ "$HISTORY" != none ]]; then printf '42\\t%s\\n' "$HISTORY"; fi ;;
@@ -88,11 +95,16 @@ test('finding 33: skip only a confirmed successful release of this SHA, preservi
         *) return 1 ;;
       esac
     }`;
-    const output = path.join(dir, [history, status, event].join('-'));
+    const output = path.join(dir, [history, status, event, main].join('-'));
     const result = spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', gh + '\n' + command], {
       env: { PATH: '/nonexistent', GITHUB_EVENT_NAME: event, GITHUB_REPOSITORY: 'example/site',
-        GITHUB_SHA: 'current', HISTORY: history, STATUS: status, GITHUB_OUTPUT: output }, encoding: 'utf8'
+        GITHUB_SHA: 'current', MAIN: main, HISTORY: history, STATUS: status, GITHUB_OUTPUT: output }, encoding: 'utf8'
     });
+    if (publish === 'fail') {
+      assert.notEqual(result.status, 0, 'unverified main cannot publish');
+      await assert.rejects(fs.access(output), { code: 'ENOENT' });
+      continue;
+    }
     assert.equal(result.status, 0, result.stderr);
     assert.equal((await fs.readFile(output, 'utf8')).trim(), 'publish=' + publish, `${history}, ${status}, ${event}`);
   }
