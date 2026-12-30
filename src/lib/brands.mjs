@@ -41,8 +41,4 @@ export function buildBrandLogoMap(baseUrl) {
   );
 }
 
-export function brandEmojiFor(brand) {
-  return BRAND_EMOJI[brand] ?? FALLBACK_BRAND_EMOJI;
-}
-
 export { BRAND_EMOJI };
