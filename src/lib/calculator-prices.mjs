@@ -1,3 +1,5 @@
+import { euroPrice, onRequest } from './euro-price.mjs';
+
 const repairAliases = new Map([
   ['akku tausch', 'Akku'],
   ['ladekonnektor', 'Ladestecker'],
@@ -11,11 +13,19 @@ function modelName(brand, device) {
   return name;
 }
 
-// Keep the owner's source records. Resolve aliases only for the public view
-// and leave disputed quotes to the shop instead of picking a winning source.
+// An explicit starting price can coexist with higher fixed estimates. Never
+// infer a minimum from competing prices, or replace a missing or held quote.
+function resolveQuote(rows) {
+  const amounts = rows.map((row) => row.pendingReview ? null : euroPrice(row.price));
+  if (amounts.some((value) => !value)) return null;
+  const quote = amounts.find((value) => value.start) ?? amounts[0];
+  return amounts.every((value) => value.cents === quote.cents ||
+    (quote.start && !value.start && value.cents > quote.cents)) ? quote : null;
+}
+
+// Keep the owner's source records and resolve aliases only for the public view.
 export function calculatorPrices(source) {
   const models = new Map();
-  const conflicts = new Set();
   for (const row of source) {
     const device = modelName(row.brand, row.device);
     const model = JSON.stringify([row.brand, device]).toLowerCase();
@@ -23,26 +33,37 @@ export function calculatorPrices(source) {
     const group = models.get(model);
     const repair = repairAliases.get(row.repair.trim().toLowerCase()) ?? row.repair.trim();
     const key = repair.toLowerCase();
-    const existing = group.repairs.get(key);
-    if (!existing) group.repairs.set(key, { brand: row.brand, device: group.device, repair, price: row.price });
-    if (row.pendingReview || (existing && existing.price !== row.price)) conflicts.add(group.repairs.get(key));
+    if (!group.repairs.has(key)) group.repairs.set(key, { repair, rows: [] });
+    group.repairs.get(key).rows.push(row);
   }
 
   const prices = [];
-  for (const { repairs } of models.values()) {
-    // Generic estimates do not identify a part or grade. Keep the specific
-    // services and let the shop clarify what the generic request needs.
+  const conflicts = [];
+  for (const { device, repairs } of models.values()) {
+    for (const entry of repairs.values()) entry.quote = resolveQuote(entry.rows);
+    // A generic starting amount is a lower bound across the named grades.
+    // A fixed amount must agree with them. Specific services keep their prices.
     for (const [generic, details] of [
       ['display reparatur', ['premium lcd', 'original / pulled lcd']],
       ['kamera reparatur', ['frontkamera', 'hauptkamera']]
     ]) {
-      const quote = repairs.get(generic);
-      if (quote && details.some((key) => repairs.has(key) && repairs.get(key).price !== quote.price)) {
-        conflicts.add(quote);
+      const entry = repairs.get(generic);
+      if (!entry?.quote) continue;
+      const { cents, start } = entry.quote;
+      for (const key of details) {
+        if (!repairs.has(key)) continue;
+        const detail = repairs.get(key).quote;
+        if (!detail || (start ? detail.cents < cents : detail.start || detail.cents !== cents)) {
+          entry.quote = null;
+          break;
+        }
       }
     }
-    prices.push(...repairs.values());
+    for (const { repair, rows, quote } of repairs.values()) {
+      const item = { brand: rows[0].brand, device, repair, price: quote?.price ?? onRequest };
+      prices.push(item);
+      if (!quote && rows.some((row) => row.pendingReview || row.price !== onRequest)) conflicts.push(item);
+    }
   }
-  for (const quote of conflicts) quote.price = 'Preis auf Anfrage';
-  return { prices, conflicts: [...conflicts] };
+  return { prices, conflicts };
 }

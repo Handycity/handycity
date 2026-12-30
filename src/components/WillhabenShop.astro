@@ -1,5 +1,6 @@
 ---
 import { absoluteDate } from '../lib/saved-dates.mjs';
+import { euroPrice, onRequest } from '../lib/euro-price.mjs';
 interface Offer {
   title: string;
   price: string;
@@ -150,7 +151,7 @@ const baseUrl = import.meta.env.BASE_URL;
                     <h3 class="min-w-0 text-lg font-semibold leading-6 text-slate-900">{offer.title}</h3>
                     <div class="max-w-full shrink-0 @min-[22rem]:text-right">
                       <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">Preis</p>
-                      <p class="mt-1 text-xl font-bold text-brand">{offer.price}</p>
+                      <p class="mt-1 text-xl font-bold text-brand">{euroPrice(offer.price)?.price ?? onRequest}</p>
                     </div>
                   </div>
 
