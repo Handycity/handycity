@@ -12,8 +12,14 @@ const { facts } = JSON.parse(await fs.readFile('src/data/stempari/campaign.json'
 
 test('pass invitation and page reflect changed rewards, thresholds, stamp counts and bonuses', async (t) => {
   const baseline = structuredClone((await loadContent()).kundenkarte);
-  const dir = await buildFixtureDir(t, ({ kundenkarte: card }) => {
+  const dir = await buildFixtureDir(t, ({ kundenkarte: card, faq }) => {
+    faq.items.push({
+      topic: card.page.faqTopic,
+      question: 'Kann ich beim Kauf von Panzerglas für 25 € sammeln?',
+      answer: 'Zum Geburtstag gelten dieselben Einkaufsgrenzen.'
+    });
     card.stampsRequired = 8;
+    card.wording.stamps = 'Stempel';
     card.reward = 'Ein Ladekabel gratis';
     card.headline = 'Im Geschäft sammeln';
     card.highlights = ['Mein Vorteil'];
@@ -29,19 +35,24 @@ test('pass invitation and page reflect changed rewards, thresholds, stamp counts
   const home = await fs.readFile(path.join(dir, 'index.html'), 'utf8');
   const card = await fs.readFile(path.join(dir, 'kundenkarte.html'), 'utf8');
   assert.deepEqual((await loadContent()).kundenkarte, baseline);
-  const invitation = text(home.match(/<aside id="pass"[^>]*>(.*?)<\/aside>/s)?.[1] ?? '');
-  const page = text(card.match(/<main[^>]*>(.*?)<\/main>/s)[1]);
-  for (const copy of [invitation, page]) {
+  const invitation = text(home.match(/<aside id="pass"[^>]*>.*?(<p\b.*?<\/a>).*?<\/aside>/s)[1]);
+  const hero = text(card.match(/(<h1 id="kk-title".*?<\/h1>\s*<p\b.*?<\/p>)/s)[1]);
+  const bonuses = text(card.match(/<section aria-labelledby="bonus"[^>]*>(.*?)<\/section>/s)[1]);
+  const signup = text(card.match(/<section class="help"[^>]*>(.*?)<\/section>/s)[1]);
+  const questions = text(card.match(/<section [^>]*aria-labelledby="fragen"[^>]*>(.*?)<\/section>/s)[1]);
+  assert.match(questions, /Panzerglas für 25 €.*Zum Geburtstag/);
+  for (const copy of [invitation, hero]) {
     assert.match(copy, /8 Stempel/);
     assert.match(copy, /Ein Ladekabel gratis/);
     assert.match(copy, /über 30,50 €/i);
     assert.doesNotMatch(copy, /6 Stempel|25 €|über 50 €|Panzerglas/);
   }
-  assert.match(page, /über 30,50 €.*2 Stempel.*ab 60 €.*3 Stempel.*über 90 €.*4 Stempel/);
-  assert.doesNotMatch(page, /bei ab /);
-  assert.match(page, /Empfehlung.*3 Stempel.*Beim ersten Einkauf/);
-  assert.match(page, /Im Geschäft sammeln.*Meine Sammelregeln.*Mein Vorteil/);
-  assert.doesNotMatch(page, /Zum Geburtstag/);
+  assert.match(hero, /über 30,50 €.*2 Stempel.*ab 60 €.*3 Stempel.*über 90 €.*4 Stempel/);
+  assert.doesNotMatch(hero, /bei ab /);
+  assert.match(hero, /Im Geschäft sammeln.*Meine Sammelregeln/);
+  assert.match(signup, /Mein Vorteil/);
+  assert.match(bonuses, /Empfehlung.*3 Stempel.*Beim ersten Einkauf/);
+  assert.doesNotMatch(bonuses, /Zum Geburtstag/);
 });
 
 test('finding 18: combined earning and bonus conditions require review', async () => {

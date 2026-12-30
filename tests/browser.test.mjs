@@ -178,9 +178,10 @@ for (const width of [320, 1440]) {
     await page.waitForURL('**/kundenkarte');
     assert.equal(await page.locator('#kk-sticky, #pass').count(), 0);
     const main = page.locator('main');
-    const heading = (await main.locator('h1').innerText()).replace(/\s+/gu, ' ');
-    assert.ok(heading.includes(card.reward));
-    assert.ok(heading.includes(`${card.stampsRequired} ${card.wording.stamps}`));
+    const normalize = (text) => text.replace(/\s+/gu, ' ').trim();
+    const heading = normalize(await main.locator('h1').innerText());
+    assert.ok(heading.includes(normalize(card.reward)));
+    assert.ok(heading.includes(normalize(`${card.stampsRequired} ${card.wording.stamps}`)));
     for (const link of Object.values(card.links)) assert.ok(await main.locator(`a[href="${link}"]`).first().isVisible());
     assert.ok(await page.locator('footer a[href$="datenschutz"]').isVisible());
     const question = main.locator('summary').first();
