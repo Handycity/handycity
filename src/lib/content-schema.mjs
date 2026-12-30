@@ -151,7 +151,8 @@ const priceEntry = z.object({
 const calculator = z.object({
   headline: nonEmpty('headline'),
   subheadline: nonEmpty('subheadline'),
-  prices: z.array(priceEntry).min(1)
+  prices: z.array(priceEntry).min(1),
+  excludedPrices: z.array(priceEntry.pick({ brand: true, device: true, repair: true })).optional()
 });
 
 const geraeteRetterPraemie = z.object({

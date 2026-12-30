@@ -1,4 +1,5 @@
 import { failOnValidationErrors, readContent, writeContent } from './lib/content-admin.mjs';
+import { trackPriceRemovals } from './lib/normalize-prices.mjs';
 
 const ACTION = (process.env.ACTION || '').trim().toLowerCase();
 const TARGET_PATH = (process.env.TARGET_PATH || '').trim();
@@ -153,6 +154,7 @@ function findUniqueIndex(list, item) {
 
 const { content } = await readContent();
 const pathParts = parsePath(TARGET_PATH);
+const before = pathParts[0] === 'calculator' ? structuredClone(content.calculator.prices) : null;
 
 if (ACTION === 'set') {
   const value = parseJsonLike(RAW_VALUE, { allowPlainString: true });
@@ -207,5 +209,6 @@ if (ACTION === 'list_remove') {
 }
 
 failOnValidationErrors(content);
+if (before) trackPriceRemovals(content.calculator, before);
 await writeContent(content);
 console.log(`Applied ACTION=${ACTION} on TARGET_PATH=${TARGET_PATH}.`);

@@ -1,4 +1,5 @@
 import { failOnValidationErrors, normalizeLookupKey, readContent, sortCalculatorPrices, writeContent } from './lib/content-admin.mjs';
+import { trackPriceRemovals } from './lib/normalize-prices.mjs';
 
 const action = (process.env.ACTION || 'upsert').trim().toLowerCase();
 const brand = (process.env.BRAND || '').trim();
@@ -37,7 +38,9 @@ if (action === 'remove') {
   prices[index] = { brand, device, repair, price };
 }
 
+const before = content.calculator.prices;
 content.calculator.prices = sortCalculatorPrices(prices);
+trackPriceRemovals(content.calculator, before);
 failOnValidationErrors(content);
 await writeContent(content);
 console.log(`${action === 'remove' ? 'Removed' : 'Upserted'} calculator price entry.`);
