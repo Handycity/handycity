@@ -213,7 +213,8 @@ Eingaben:
 
 Wichtig:
 
-Wenn sich der Standort aendert, immer Adresse und Map-Link gemeinsam aktualisieren.
+Die Platzhalter `{city}`, `{shortCity}`, `{street}` und `{phone}` übernehmen die aktuellen Geschäftsdaten in den Standardtexten.
+Nach einem Umzug bitte eigene Texte, Impressum und Datenschutzerklärung auf die neue Anschrift prüfen und bei Bedarf anpassen.
 
 --------------------------------------------------
 ### 5.2 Owner Update Opening Hours

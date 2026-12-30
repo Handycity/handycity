@@ -71,8 +71,8 @@ kundenkarte:
   joinNote: Die Anmeldung läuft auf der Plattform unseres Dienstleisters Stempari.
   selfServiceNote: Schon Kunde? Hier ändern Sie Ihre Angaben, tragen Ihren Geburtstag nach oder holen die Karte auf ein neues Handy.
   page:
-    title: Handycity Pass – die Kundenkarte von Handycity Klagenfurt
-    description: Die Kundenkarte von Handycity Klagenfurt für Apple Wallet und Google Wallet funktioniert ohne eigene App.
+    title: Handycity Pass – die Kundenkarte von Handycity {shortCity}
+    description: Die Kundenkarte von Handycity {shortCity} für Apple Wallet und Google Wallet funktioniert ohne eigene App.
     faqHeadline: Häufige Fragen zur Kundenkarte
     faqTopic: kundenkarte
   links:

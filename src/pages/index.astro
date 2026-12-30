@@ -18,6 +18,7 @@ import Footer from '../components/Footer.astro';
 import { fetchGoogleReviews } from '../lib/google-places-reviews';
 import { loadContentSync } from '../lib/content-store.mjs';
 import type { Content } from '../lib/content-types';
+import { shopText } from '../lib/shop-text';
 
 const content = loadContentSync() as Content;
 
@@ -65,7 +66,7 @@ const homepageFaq = { ...content.faq, items: content.faq.items.filter((item) => 
 
     <GeraeteRetterPraemie data={content.geraeteRetterPraemie} />
     <Trust trust={content.trust} />
-    <WillhabenShop willhaben={content.willhaben} />
+    <WillhabenShop willhaben={{ ...content.willhaben, highlights: content.willhaben.highlights.map((text) => shopText(text, content.company)) }} />
     <GoogleReviews reviews={reviewsData} />
     <FAQ faq={homepageFaq} />
     <Contact contact={content.contact} company={content.company} hours={content.hours} />

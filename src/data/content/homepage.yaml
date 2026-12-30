@@ -7,7 +7,7 @@
 
 hero:
   kicker: "{city} • {street}"
-  headline: Handy & Tablet Reparatur in Klagenfurt
+  headline: Handy & Tablet Reparatur in {shortCity}
   subheadline: Schnell. Zuverlässig. Leistbar. Ihr Gerät ist bei uns in besten Händen.
   ctaPrimary:
     text: Jetzt anrufen

@@ -35,6 +35,7 @@ import KundenkarteTiers from '../components/KundenkarteTiers.astro';
 import { loadContentSync } from '../lib/content-store.mjs';
 import type { Content } from '../lib/content-types';
 import { stampCount, stampRuleCondition } from '../lib/kundenkarte.mjs';
+import { shopText } from '../lib/shop-text';
 
 const content = loadContentSync() as Content;
 const { kundenkarte: data, company, faq } = content;
@@ -51,8 +52,8 @@ const externalIcon = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 
     detail is the one most retail loyalty pages share: what you get, how it
     works, questions. */}
 <Layout
-  title={data.page.title}
-  description={`${threshold} ${data.page.description}`}
+  title={shopText(data.page.title, company)}
+  description={`${threshold} ${shopText(data.page.description, company)}`}
   path="/kundenkarte"
   preloadHero={false}
   faqItems={questions}

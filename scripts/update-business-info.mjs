@@ -10,7 +10,16 @@ applyIfSet(content.hero.ctaPrimary, 'href', process.env.HERO_PRIMARY_HREF);
 applyIfSet(content.hero.ctaSecondary, 'text', process.env.HERO_SECONDARY_TEXT);
 applyIfSet(content.hero.ctaSecondary, 'href', process.env.HERO_SECONDARY_HREF);
 
+const previousPhone = content.company.phone;
 applyIfSet(content.company, 'phone', process.env.COMPANY_PHONE);
+if (previousPhone !== content.company.phone) {
+  content.company.phoneDisplay = content.company.phone;
+  for (const cta of [content.hero.ctaPrimary, content.hero.ctaSecondary]) {
+    if (cta.href === `tel:${previousPhone.replace(/\s/g, '')}`) {
+      cta.href = `tel:${content.company.phone.replace(/\s/g, '')}`;
+    }
+  }
+}
 applyIfSet(content.company, 'phoneDisplay', process.env.COMPANY_PHONE_DISPLAY);
 applyIfSet(content.company, 'email', process.env.COMPANY_EMAIL);
 const original = { ...content.company.address };

@@ -23,7 +23,10 @@ test('finding 19: all opening-hour summaries and search data include a short Fri
 });
 
 test('finding 20: a move updates map, directions, address and the public shop summary together', async (t) => {
-  const { run, read } = await scriptFixture(t);
+  const { run, read, seed } = await scriptFixture(t);
+  await seed(({ hero, company }) => {
+    hero.ctaPrimary.href = 'tel:' + company.phone.replace(/\s/g, '');
+  });
   const address = { COMPANY_STREET: 'Testgasse 32', COMPANY_ZIP: '8010', COMPANY_CITY: 'Graz' };
   await run('update-business-info.mjs', {
     ...address, COMPANY_LAT: '47.07', COMPANY_LNG: '15.43',
@@ -31,9 +34,19 @@ test('finding 20: a move updates map, directions, address and the public shop su
   });
   await run('update-hours.mjs', { HOURS_SO: '10:00–12:30' });
   const data = await read();
+  assert.equal(data.company.phoneDisplay, '+43 000 111');
+  assert.equal(data.hero.ctaPrimary.href, 'tel:+43000111');
   const dir = await buildFixtureDir(t, (content) => Object.assign(content, data));
   const html = await fs.readFile(path.join(dir, 'index.html'), 'utf8');
   const summary = await fs.readFile(path.join(dir, 'llms.txt'), 'utf8');
+  const loyalty = await fs.readFile(path.join(dir, 'kundenkarte.html'), 'utf8');
+  for (const page of [html, loyalty]) {
+    assert.ok(!/Klagenfurt|918\s*559|\{(?:shortCity|phone)\}/.test(page), 'stale location or number');
+    assert.ok(/<title>[^<]*Graz/.test(page));
+  }
+  assert.ok(html.includes('tel:+43000111'));
+  assert.ok(html.includes('Selbstabholung in Graz'));
+  assert.ok(/<h1[^>]*>[^<]*Graz/.test(html));
   for (const value of Object.values(address)) {
     assert.ok(html.includes(value), value);
     assert.ok(summary.includes(value), value);
@@ -45,6 +58,18 @@ test('finding 20: a move updates map, directions, address and the public shop su
   for (const value of ['+43 000 111', 'info@example.invalid', '10:00–12:30', 'query=47.07,15.43']) {
     assert.ok(summary.includes(value), value);
   }
+});
+
+test('finding 20: explicit display, wording and custom hero links survive phone updates', async (t) => {
+  const { run, read } = await scriptFixture(t);
+  await run('update-business-info.mjs', {
+    COMPANY_PHONE: '+43 000 111', COMPANY_PHONE_DISPLAY: '+43 000 1 11',
+    HERO_HEADLINE: 'Wir reparieren Ihr Handy', HERO_PRIMARY_HREF: '#kontakt'
+  });
+  const { company, hero } = await read();
+  assert.equal(company.phoneDisplay, '+43 000 1 11');
+  assert.equal(hero.ctaPrimary.href, '#kontakt');
+  assert.equal(hero.headline, 'Wir reparieren Ihr Handy');
 });
 
 test('finding 20: an incomplete or invalid coordinate pair leaves the old address intact', async (t) => {

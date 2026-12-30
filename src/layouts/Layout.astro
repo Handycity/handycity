@@ -4,6 +4,7 @@ import { loadContentSync } from '../lib/content-store.mjs';
 import type { Content, FaqItem } from '../lib/content-types';
 import { summarizeRules } from '../lib/kundenkarte.mjs';
 import { embeddedJson } from '../lib/embedded-json.mjs';
+import { shopText } from '../lib/shop-text';
 
 interface Props {
   title?: string;
@@ -32,8 +33,8 @@ function parseOpeningHours(time: string) {
 
 const { site, company, kundenkarte } = content;
 const {
-  title = site.title,
-  description = site.description,
+  title = shopText(site.title, company),
+  description = shopText(site.description, company),
   path,
   preloadHero = true,
   faqItems = [],
@@ -75,7 +76,7 @@ const schemaLocalBusiness = {
   }),
   "priceRange": "€",
   "image": socialImageUrl,
-  "description": site.description,
+  "description": shopText(site.description, company),
   // MemberProgram is schema.org's type for a loyalty programme offered by an
   // Organization. Deliberately left out: membershipPointsEarned, which means
   // points per currency unit and cannot express "1 stamp from 25 €"; and any
@@ -129,7 +130,7 @@ const schemaFAQ = {
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:image" content={socialImageUrl} />
-  <meta property="og:image:alt" content={`${company.name} Smartphone-Reparatur in Klagenfurt`} />
+  <meta property="og:image:alt" content={`${company.name} Smartphone-Reparatur in ${company.address.city}`} />
   <meta property="og:locale" content={site.locale} />
   <meta property="og:site_name" content={company.name} />
 
