@@ -280,6 +280,12 @@ for (const width of [320, 390, 1280]) {
     const page = await localPage(t, { viewport: { width, height: 800 }, reducedMotion: 'reduce', sample: true });
     assert.ok(await page.locator('#handy-kaufen article').count());
     const prices = JSON.parse(await page.locator('#repair-price-data').textContent());
+    if (sampleServer) {
+      const release = await localPage(t, { viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+      const published = JSON.parse(await release.locator('#repair-price-data').textContent());
+      assert.equal(prices.length, published.length, 'sample preview must retain the release quote count');
+      assert.deepEqual(prices, published, 'sample preview must retain every release quote');
+    }
     const sample = prices.find((row) => row.device === 'iPhone 11 Pro Max' && row.repair === 'Klingeltonlautsprecher') ?? prices[0];
     const calculator = await chooseDevice(page, sample.brand, sample.device);
     const button = calculator.getByRole('button').filter({ has: page.getByText(sample.repair, { exact: true }) });

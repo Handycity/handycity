@@ -13,7 +13,8 @@ export async function buildFixture(t, edit, preload) {
 export async function buildFixtureDir(t, edit, preload) {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'handycity-site-'));
   t.after(() => fs.rm(tmp, { recursive: true, force: true }));
-  const { content } = await readContent('src/data/content');
+  // Start from the release's selected source. Only serialize into our own directory.
+  const { content } = await readContent();
   edit(content);
   const source = path.join(tmp, 'content');
   await fs.mkdir(source);
