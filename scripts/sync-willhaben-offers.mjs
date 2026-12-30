@@ -120,7 +120,7 @@ function extractUpdatedDate(html) {
 
 function extractPriceText(html, fallbackPrice = '') {
   const stickyMatch = html.match(/data-testid="sticky-header-price">([^<]+)</);
-  const sticky = cleanText(stickyMatch?.[1]);
+  const sticky = cleanText(stickyMatch?.[1]).trim();
   if (sticky) return sticky;
 
   if (!/^\d+(?:\.\d{1,2})?$/.test(String(fallbackPrice).trim())) return 'Preis auf Anfrage';

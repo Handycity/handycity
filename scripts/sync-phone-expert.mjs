@@ -12,11 +12,14 @@ const outFile = path.join(outDir, 'prices.json');
 function priceFromDescription(text) {
   // Currency is mandatory in prose. Reject partial amounts, e.g. the last
   // digits of an unsupported thousands format, or more than one candidate.
-  const amounts = [
-    ...text.matchAll(/(?<![\d.,-])(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur(?:o)?\b)/gi),
-    ...text.matchAll(/(?:€|\beur(?:o)?)\s*(\d+(?:[.,]\d{1,2})?)(?![\d.,])/gi)
-  ];
-  return amounts.length === 1 ? amounts[0][1] : 'Preis auf Anfrage';
+  const sides = text.split(/€|\beur(?:o)?\b/i);
+  if (sides.length !== 2) return 'Preis auf Anfrage';
+  const candidates = [
+    sides[0].match(/[\d\s.,'’+-]+$/)?.[0].trim(),
+    sides[1].match(/^[\d\s.,'’+-]+/)?.[0].trim()
+  ].filter((part) => part && /\d/.test(part));
+  return candidates.length === 1 && /^\d+(?:[.,]\d{1,2})?$/.test(candidates[0])
+    ? candidates[0] : 'Preis auf Anfrage';
 }
 
 function normalizeItem(item) {

@@ -29,7 +29,7 @@ test('finding 13: missing listing prices are distinct from explicit zero', async
   const response = (data) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
   const pages = { [(await read()).willhaben.url]: response({ '@type': 'ItemList', itemListElement: offers }) };
   for (const [index, offer] of offers.entries()) {
-    pages[offer.url] = response({
+    pages[offer.url] = '<span data-testid="sticky-header-price">&nbsp;</span>' + response({
       '@type': 'Product', name: offer.title, image: offer.image, offers: { price: [undefined, ' ', 0][index] }
     });
   }
@@ -40,6 +40,21 @@ test('finding 13: missing listing prices are distinct from explicit zero', async
   await run('sync-willhaben-offers.mjs', { NODE_OPTIONS: '--import=./offline.mjs' });
   const synced = (await read()).willhaben.offers;
   assert.deepEqual(synced.map((row) => row.price), ['Preis auf Anfrage', 'Preis auf Anfrage', '€ 0']);
+});
+
+test('finding 13: unsupported or ambiguous amounts never become partial prices', async (t) => {
+  const { cwd, run } = await scriptFixture(t);
+  const descriptions = [
+    'iPhone 15 € 99,-',
+    ...[' ', '\u00a0', '\u202f', "'", '’'].flatMap((separator) => [
+      `Akku 1${separator}299,90 €`, `Akku € 1${separator}299,90`
+    ])
+  ];
+  const rows = descriptions.map((description, i) => ({ brand: 'Test', device: 'Model', repair: String(i), description }));
+  await fs.writeFile(path.join(cwd, 'input.json'), JSON.stringify(rows));
+  await run('sync-phone-expert.mjs', { PHONE_EXPERT_SOURCE: 'input.json' });
+  const output = JSON.parse(await fs.readFile(path.join(cwd, 'src/data/phone-expert/prices.json'), 'utf8'));
+  assert.deepEqual(output.map((row) => row.price), descriptions.map(() => 'Preis auf Anfrage'));
 });
 
 test('finding 13: only the unconfirmed original zero is withheld from the calculator', () => {
