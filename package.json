@@ -51,9 +51,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "playwright": "^1.66.1",
-    "typescript": "^5.9.3"
+    "typescript": "^7.1.2"
   },
   "overrides": {
     "svgo@4.1.0": {
