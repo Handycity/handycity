@@ -165,6 +165,21 @@ test('finding 22: the landscape menu scrolls to the final actions and Escape ret
   assert.ok(await toggle.evaluate((button) => button === document.activeElement));
 });
 
+for (const javaScriptEnabled of [false, true]) {
+  test(`finding 31: repair FAQ opens and closes by keyboard with JavaScript ${javaScriptEnabled ? 'on' : 'off'}`, async (t) => {
+    const page = await localPage(t, { javaScriptEnabled, viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
+    const faq = page.locator('#faq');
+    const first = loadContentSync().faq.items.find((item) => !item.topic);
+    const question = faq.locator('summary, button').first();
+    const answer = faq.getByText(first.answer, { exact: true }).first();
+    assert.ok(!(await answer.isVisible()));
+    await question.press('Enter');
+    await answer.waitFor({ state: 'visible', timeout: 1500 });
+    await page.keyboard.press('Space');
+    await answer.waitFor({ state: 'hidden', timeout: 1500 });
+  });
+}
+
 test('finding 30: model search filters each brand and handles no results, clear and Back', async (t) => {
   const page = await localPage(t, { viewport: { width: 320, height: 760 }, reducedMotion: 'reduce' });
   const calculator = page.locator('#preisrechner');
