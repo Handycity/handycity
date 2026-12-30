@@ -11,12 +11,12 @@ npm run build    # Produktions-Build in dist/
 npm run preview  # Build-Preview starten
 ```
 
-Note on Node.js: This project requires Node >= 22.12.0 (Astro 6). If your local `node -v` shows an older version, use `nvm` and the provided `.nvmrc`:
+Astro 7 benötigt mindestens Node.js 22.23.4. Mit `nvm` und der mitgelieferten `.nvmrc` verwenden Sie Node.js 24.
 
 ```sh
 nvm install
 nvm use
-node -v  # should be >= v22.12.0
+node -v  # v24.x
 ```
 
 

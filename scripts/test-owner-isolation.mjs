@@ -24,7 +24,7 @@ test('overlapping owner tests write only into their own temporary directories', 
     STEMPARI_OFFLINE: '1',
     // Apply the same write limit to every child script. Any source, legacy
     // content or shared backup write fails before it can touch the checkout.
-    NODE_OPTIONS: `--experimental-permission --allow-child-process --allow-fs-read=* --allow-fs-write="${tmp}"`
+    NODE_OPTIONS: `--permission --allow-child-process --allow-fs-read=* --allow-fs-write="${tmp}"`
   };
   const runOwnerTest = () => run(process.execPath, ['scripts/test-owner-updates.mjs'], { env });
   const results = await Promise.allSettled([runOwnerTest(), runOwnerTest()]);

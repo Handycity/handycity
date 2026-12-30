@@ -773,7 +773,7 @@ Nur relevant, wenn Sie lokal statt direkt auf GitHub arbeiten wollen.
 
 ### Voraussetzungen
 
-- Node.js 22 oder hoeher
+- Node.js ab 22.23.4 (empfohlen ist Node.js 24 wie in `.nvmrc`)
 - Terminal
 
 ### Einmalig installieren
