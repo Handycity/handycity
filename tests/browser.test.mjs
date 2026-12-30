@@ -140,6 +140,29 @@ test('finding 22: the landscape menu scrolls to the final actions and Escape ret
   assert.ok(await toggle.evaluate((button) => button === document.activeElement));
 });
 
+test('finding 23: keyboard selection and Back focus the active step, then the contact action', async (t) => {
+  const page = await localPage(t, { viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' });
+  const calculator = page.locator('#preisrechner');
+  const select = async (label, key = 'Tab') => {
+    await page.keyboard.press(key);
+    await page.keyboard.press('Enter');
+    const focused = calculator.locator(':focus').filter({ hasText: label });
+    await focused.waitFor();
+    const box = await focused.boundingBox();
+    assert.ok(box.y >= 64 && box.y + box.height <= 780, 'new focus should be immediately visible');
+  };
+  await calculator.getByRole('button').first().press('Enter');
+  await calculator.locator('h3:focus').filter({ hasText: 'Welches Modell?' }).waitFor();
+  await select('Welche Marke', 'Shift+Tab');
+  await select('Welches Modell?');
+  await select('Was sollen wir reparieren?');
+  await select('Welches Modell?', 'Shift+Tab');
+  await select('Was sollen wir reparieren?');
+  await select('Fertig ausgewählt');
+  await page.keyboard.press('Tab');
+  assert.equal(await calculator.locator('a:focus').getAttribute('href'), '#kontakt');
+});
+
 for (const width of [320, 390, 1280]) {
   test(`finding 4: repair and offer prices and delivery text fit at ${width}px`, async (t) => {
     const page = await localPage(t, { viewport: { width, height: 800 }, reducedMotion: 'reduce' });
