@@ -255,7 +255,9 @@ and `npm run build` to verify the change.
 
 The homepage links to `/kundenkarte` from the menu, footer and an optional
 invitation. After seven visible seconds, the invitation waits for room clear
-of controls. It takes no focus. Escape and the close button dismiss it.
+of controls. It takes no focus and remains fixed while scrolling. It steps
+aside temporarily while the menu is open or a form or calculator has focus.
+Escape and the close button dismiss it.
 The anonymous `hc-pass-seen` flag in session storage limits it to one display
 per tab. If storage is unavailable, the invitation stays hidden.
 

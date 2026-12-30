@@ -56,12 +56,15 @@ const first = data.stampRules[0];
     function checkSpace() {
       frame = 0;
       if (remaining > 0 || document.hidden) return;
-      const active = document.activeElement;
-      if (innerHeight < 520 || menu?.getAttribute('aria-expanded') === 'true' ||
-          active?.closest('form, input, textarea, select, [contenteditable], #preisrechner')) {
-        if (shown) close();
+      const busy = menu?.getAttribute('aria-expanded') === 'true' ||
+        Boolean(document.activeElement?.closest('form, input, textarea, select, [contenteditable], #preisrechner'));
+      // Only the first appearance needs free space. A focused task can hide
+      // the notice temporarily, but scrolling never dismisses it.
+      if (shown) {
+        notice.hidden = busy;
         return;
       }
+      if (innerHeight < 520 || busy) return;
 
       notice.hidden = false;
       const box = notice.getBoundingClientRect();
@@ -73,18 +76,16 @@ const first = data.stampRules[0];
           rect.bottom > box.top - 6 && rect.top < box.bottom + 6;
       });
       if (blocked) {
-        if (shown) close();
-        else notice.hidden = true;
+        notice.hidden = true;
         return;
       }
-      if (!shown) {
-        try {
-          // A newer page in this tab may have shown it while this one was cached.
-          if (sessionStorage.getItem(key)) { close(); return; }
-          sessionStorage.setItem(key, '1');
-        } catch { close(); return; }
-        shown = true;
-      }
+      try {
+        // A newer page in this tab may have shown it while this one was cached.
+        if (sessionStorage.getItem(key)) { close(); return; }
+        sessionStorage.setItem(key, '1');
+      } catch { close(); return; }
+      shown = true;
+      window.removeEventListener('scroll', scheduleCheck);
     }
 
     function scheduleCheck() {
@@ -114,9 +115,10 @@ const first = data.stampRules[0];
     notice.addEventListener('focusin', (event) => {
       if (event.relatedTarget instanceof HTMLElement && !notice.contains(event.relatedTarget)) previous = event.relatedTarget;
     }, options);
-    document.addEventListener('keydown', (event) => { if (shown && event.key === 'Escape') close(); }, options);
+    document.addEventListener('keydown', (event) => { if (shown && !notice.hidden && event.key === 'Escape') close(); }, options);
     document.addEventListener('visibilitychange', visibility, options);
     document.addEventListener('focusin', scheduleCheck, options);
+    document.addEventListener('focusout', scheduleCheck, options);
     window.addEventListener('scroll', scheduleCheck, options);
     window.addEventListener('resize', scheduleCheck, options);
     // A cached page can otherwise restore an already-seen invitation on Back.

@@ -118,6 +118,34 @@ test('pass invitation waits for space on a phone and does not cover controls', a
   assert.ok(!(await notice.isVisible()));
 });
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`pass invitation stays fixed while scrolling until the close button is clicked at ${viewport.width}px`, async (t) => {
+    const page = await localPage(t, { ...passClock, viewport });
+    const notice = page.locator('#pass');
+    await page.clock.fastForward(7000);
+    const initial = await notice.boundingBox();
+    assert.ok(initial);
+    const scrollTo = async (target) => {
+      await page.locator(target).evaluate((element) => {
+        window.scrollTo({ top: scrollY + element.getBoundingClientRect().top - innerHeight * .8, behavior: 'instant' });
+      });
+      await page.clock.runFor(100);
+    };
+    for (const target of ['#preisrechner', '#kontakt form', 'footer', '#preisrechner', 'body']) {
+      await scrollTo(target);
+      assert.deepEqual(await notice.boundingBox(), initial, `scrolling to ${target} moved or dismissed the invitation`);
+    }
+    await notice.getByRole('button', { name: 'Hinweis schließen' }).click();
+    assert.ok(!(await notice.isVisible()));
+    await scrollTo('#kontakt form');
+    await scrollTo('body');
+    assert.ok(!(await notice.isVisible()));
+    await page.reload();
+    await page.clock.fastForward(8000);
+    assert.ok(!(await notice.isVisible()));
+  });
+}
+
 test('pass invitation respects another display in this tab while an older homepage was cached', async (t) => {
   const page = await localPage(t, { ...passClock, viewport: { width: 1440, height: 900 } });
   await page.clock.fastForward(3000);
@@ -147,6 +175,15 @@ for (const state of ['mobile menu', 'contact form', 'calculator', 'back navigati
     }
     await page.clock.runFor(100);
     assert.ok(!(await notice.isVisible()));
+    if (state !== 'back navigation') {
+      if (state === 'mobile menu') await page.locator('header button').press('Enter');
+      else await page.evaluate(() => document.activeElement?.blur());
+      await page.clock.runFor(100);
+      assert.ok(await notice.isVisible(), 'ending an interaction should restore the open invitation');
+      await page.keyboard.press('Escape');
+      await page.clock.runFor(100);
+      assert.ok(!(await notice.isVisible()));
+    }
   });
 }
 
