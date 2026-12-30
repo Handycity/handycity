@@ -46,6 +46,11 @@ html {
   left: 0;
 }
 
+:is(#preisrechner, #kontakt) :focus-visible {
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

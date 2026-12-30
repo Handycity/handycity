@@ -163,6 +163,48 @@ test('finding 23: keyboard selection and Back focus the active step, then the co
   assert.equal(await calculator.locator('a:focus').getAttribute('href'), '#kontakt');
 });
 
+test('finding 24: input edges and keyboard outlines contrast with their surrounding panels', async (t) => {
+  const page = await localPage(t, { reducedMotion: 'reduce' });
+  const contrast = (element, edge) => {
+    let panel = element.parentElement;
+    while (getComputedStyle(panel).backgroundColor === 'rgba(0, 0, 0, 0)') panel = panel.parentElement;
+    const canvas = document.createElement('canvas').getContext('2d');
+    const luminance = (color) => {
+      canvas.fillStyle = color;
+      canvas.fillRect(0, 0, 1, 1);
+      const [r, g, b] = Array.from(canvas.getImageData(0, 0, 1, 1).data, (value) => {
+        const c = value / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const style = getComputedStyle(element);
+    if (style[edge + 'Style'] === 'none' || !parseFloat(style[edge + 'Width'])) return 1;
+    const background = luminance(getComputedStyle(panel).backgroundColor);
+    const foreground = luminance(style[edge + 'Color']);
+    return (Math.max(background, foreground) + 0.05) / (Math.min(background, foreground) + 0.05);
+  };
+  await page.keyboard.press('Tab');
+  const fields = await page.locator('#kontakt :is(input,textarea)').all();
+  assert.ok(fields.length);
+  for (const field of fields) {
+    const ratio = await field.evaluate(contrast, 'borderTop');
+    assert.ok(ratio >= 3, `input edge contrast ${ratio.toFixed(2)}:1`);
+  }
+  const calculator = page.locator('#preisrechner');
+  const firstBrand = calculator.getByRole('button').first();
+  await firstBrand.press('Enter');
+  await calculator.locator('h3:focus').waitFor();
+  await page.keyboard.press('Tab');
+  const model = calculator.locator('button:focus');
+  for (const element of [model, ...fields]) {
+    await element.focus();
+    await element.evaluate((item) => Promise.all(item.getAnimations().map((animation) => animation.finished)));
+    const ratio = await element.evaluate(contrast, 'outline');
+    assert.ok(ratio >= 3, `focus outline contrast ${ratio.toFixed(2)}:1`);
+  }
+});
+
 for (const width of [320, 390, 1280]) {
   test(`finding 4: repair and offer prices and delivery text fit at ${width}px`, async (t) => {
     const page = await localPage(t, { viewport: { width, height: 800 }, reducedMotion: 'reduce' });

@@ -113,7 +113,7 @@ const progressSteps = [
 
             <a
               href="#kontakt"
-              class="inline-flex items-center justify-center rounded-xl bg-green px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-green/40"
+              class="inline-flex items-center justify-center rounded-xl bg-green px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-emerald-600"
             >
               ✉️ Kontakt aufnehmen
             </a>
@@ -137,7 +137,7 @@ const progressSteps = [
             <button
               type="button"
               @click="selectBrand(brand)"
-              class="border-2 rounded-2xl px-4 py-5 font-medium bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              class="border-2 rounded-2xl px-4 py-5 font-medium bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-200"
               :class="selectedBrand === brand ? 'border-brand bg-brand/5 text-brand shadow-md shadow-brand/10' : 'border-slate-100 hover:border-brand/40'"
             >
               <div class="mb-2 flex h-8 items-center justify-center">
@@ -185,7 +185,7 @@ const progressSteps = [
             <button
               type="button"
               @click="selectDevice(device)"
-              class="border-2 rounded-2xl px-4 py-5 font-medium bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              class="border-2 rounded-2xl px-4 py-5 font-medium bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-200"
               :class="selectedDevice === device ? 'border-brand bg-brand/5 text-brand shadow-md shadow-brand/10' : 'border-slate-100 hover:border-brand/40'"
             >
               <div class="text-2xl mb-2" aria-hidden="true">📱</div>
@@ -243,7 +243,7 @@ const progressSteps = [
             <button
               type="button"
               @click="selectRepair(repair.repair)"
-              class="w-full flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between border-2 border-slate-100 rounded-2xl px-5 py-4 bg-white hover:border-brand/30 transition-colors text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              class="w-full flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between border-2 border-slate-100 rounded-2xl px-5 py-4 bg-white hover:border-brand/30 transition-colors text-left"
               :class="selectedRepair === repair.repair ? 'border-brand bg-brand/5 shadow-md shadow-brand/10' : ''"
             >
               <div class="inline-flex min-w-0 max-w-full items-center gap-3 text-slate-900">
