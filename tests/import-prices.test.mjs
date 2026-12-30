@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
-import { scriptFixture } from './script-fixture.mjs';
+import { listing, scriptFixture } from './script-fixture.mjs';
 import { calculatorPrices } from '../src/lib/calculator-prices.mjs';
 
 test('finding 13: a model number cannot substitute for a repair price', async (t) => {
@@ -24,8 +24,9 @@ test('finding 13: a model number cannot substitute for a repair price', async (t
 });
 
 test('finding 13: missing listing prices are distinct from explicit zero', async (t) => {
-  const { cwd, run, read } = await scriptFixture(t);
-  const offers = (await read()).willhaben.offers.slice(0, 3);
+  const { cwd, run, read, seed } = await scriptFixture(t);
+  const offers = [1234567890, 1234567891, 1234567892].map(listing);
+  await seed((content) => { content.willhaben.offers = offers; });
   const response = (data) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
   const pages = { [(await read()).willhaben.url]: response({ '@type': 'ItemList', itemListElement: offers }) };
   for (const [index, offer] of offers.entries()) {

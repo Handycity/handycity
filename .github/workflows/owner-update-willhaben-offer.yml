@@ -19,7 +19,7 @@ on:
         required: false
         type: string
       url:
-        description: "Willhaben Anzeigen-URL (empfohlener Schluessel)"
+        description: "Willhaben Anzeigen-URL (hat Vorrang vor dem Titel)"
         required: false
         type: string
       image:

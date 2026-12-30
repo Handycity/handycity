@@ -503,7 +503,7 @@ Damit aenderbar:
 Felder:
 
 - `action`: `upsert` oder `remove`
-- `url` (empfohlener Schluessel) oder `title`
+- Die `url` hat Vorrang. Ohne URL muss der `title` genau ein Angebot treffen.
 - bei neuem `upsert`: Titel, Preis, Bilddaten und Meta-Felder
 
 Beispiele:
