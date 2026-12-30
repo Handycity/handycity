@@ -9,6 +9,13 @@ const deploy = await workflow('deploy');
 const validate = await workflow('validate-site');
 const { scripts } = JSON.parse(await fs.readFile('package.json', 'utf8'));
 
+test('finding 7: skipped dispatches and failed owner runs cannot cancel a Pages release', () => {
+  const eligible = "github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')";
+  assert.equal(deploy.jobs.build.if, eligible);
+  // An isolated group also prevents a skipped run from displacing a pending release.
+  assert.equal(deploy.concurrency.group, '${{ (' + eligible + ") && 'pages' || github.run_id }}");
+});
+
 test('finding 7: main and successful owner runs upload only the validated checkout', () => {
   assert.deepEqual(deploy.on.push.branches, ['main']);
   assert.ok(deploy.on.workflow_run.workflows.includes('Owner Update Price Entry'));
