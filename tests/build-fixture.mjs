@@ -6,6 +6,11 @@ import { promisify } from 'node:util';
 import { readContent, serializeContent } from '../scripts/lib/content-admin.mjs';
 
 export async function buildFixture(t, edit) {
+  const out = await buildFixtureDir(t, edit);
+  return fs.readFile(path.join(out, 'index.html'), 'utf8');
+}
+
+export async function buildFixtureDir(t, edit) {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'handycity-site-'));
   t.after(() => fs.rm(tmp, { recursive: true, force: true }));
   const { content } = await readContent('src/data/content');
@@ -19,5 +24,5 @@ export async function buildFixture(t, edit) {
   await promisify(execFile)(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', out], {
     env: { ...process.env, CONTENT_PATH: source, ASTRO_TELEMETRY_DISABLED: '1', GOOGLE_PLACES_API_KEY: '', GOOGLE_PLACE_ID: '' }
   });
-  return fs.readFile(path.join(out, 'index.html'), 'utf8');
+  return out;
 }

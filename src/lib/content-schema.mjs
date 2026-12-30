@@ -56,7 +56,7 @@ const company = z.object({
     zip: nonEmpty('zip'),
     country: nonEmpty('country')
   }),
-  geo: z.object({ lat: z.number(), lng: z.number() }),
+  geo: z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
   map: z.object({ placeUrl: linkish })
 });
 

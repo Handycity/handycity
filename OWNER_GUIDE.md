@@ -208,6 +208,7 @@ Eingaben:
 - `company_street`: `Kardinalplatz 6`
 - `company_zip`: `9020`
 - `company_city`: `Klagenfurt am Woerthersee`
+- Bei einer Adressänderung sind beide Koordinaten erforderlich. Geben Sie den Breitengrad als `company_lat` und den Längengrad als `company_lng` mit Dezimalpunkt ein. Ohne eigenen Maps-Link erzeugt der Workflow einen Link aus den Koordinaten.
 - `company_map_url`: `https://www.google.com/maps/place/...`
 
 Wichtig:

@@ -1,0 +1,41 @@
+# {{name}}
+
+> Handy- und Tablet-Reparatur in {{city}}. Display, Akku, Kamera, Ladebuchse und Lautsprecher — meist am selben Tag. Verkauf und Ankauf gebrauchter und refurbished Geräte.
+
+{{address}}
+Telefon {{phone}} · {{email}}
+Öffnungszeiten: {{hours}}
+
+## Seiten
+
+- [Startseite](https://handycity.at/): Services, Preisrechner, Bewertungen, Standort und Kontakt
+- [Preisrechner](https://handycity.at/#preisrechner): Richtpreise nach Marke, Modell und Reparaturart
+- [Geräte-Retter-Prämie](https://handycity.at/#geraete-retter-praemie): Bedingungen für Tablets mit gültigem Bon. Smartphones sind ausgeschlossen.
+- [Angebote](https://handycity.at/#handy-kaufen): Geräte aus dem Willhaben-Shop
+- [Kundenkarte](https://handycity.at/kundenkarte): Handycity Pass, Stempel sammeln in Apple Wallet oder Google Wallet
+- [Häufige Fragen](https://handycity.at/#faq): Dauer, Garantie, Ablauf
+- [Standort](https://handycity.at/#standort): Adresse, Anfahrt und Öffnungszeiten
+- [Impressum](https://handycity.at/impressum/): Firmenbuch, UID und Verantwortliche
+- [Datenschutz](https://handycity.at/datenschutz/): Datenschutzerklärung
+
+## Leistungen
+
+- [Display-Reparatur](https://handycity.at/#services): Austausch gebrochener oder defekter Displays
+- [Akku-Tausch](https://handycity.at/#services): Ersatz verbrauchter Akkus, meist am selben Tag
+- [Kamera-Reparatur](https://handycity.at/#services): Front- und Hauptkamera
+- [Ladebuchse](https://handycity.at/#services): Reparatur oder Tausch des Ladeanschlusses
+- [Lautsprecher und Mikrofon](https://handycity.at/#services): Behebung von Audio-Problemen
+- [Geräteverkauf]({{shop}}): neue, refurbished und gebrauchte Geräte
+
+Repariert werden Geräte von Apple, Samsung, Huawei, Xiaomi, OnePlus, Google, Sony, Nokia und Vivo, inklusive iPads.
+
+## Optional
+
+- [Google-Maps-Eintrag]({{map}}): Standort und Bewertungen
+- [Willhaben-Shop]({{shop}}): Verfügbarkeit und Preise prüfen
+
+## Hinweise
+
+Preise im Preisrechner sind Richtwerte inklusive MwSt. Der endgültige Preis wird
+nach Diagnose vor Ort festgelegt. Verbindliche Auskünfte nur telefonisch oder
+per E-Mail.

@@ -37,6 +37,7 @@ interface Props {
 }
 
 const { hero, company, hours } = Astro.props;
+const kicker = hero.kicker.replaceAll('{city}', () => company.address.city).replaceAll('{street}', () => company.address.street);
 const hoursLine = formatHoursLine(hours);
 
 const telHref = `tel:${company.phone.replace(/\s/g, '')}`;
@@ -63,7 +64,7 @@ const ctaSecondaryHref = resolveHref(hero.ctaSecondary.href);
 
   <div class="relative mx-auto grid min-h-screen max-w-7xl gap-10 px-4 pb-14 pt-28 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:pb-20 lg:pt-32">
     <div class="max-w-3xl rounded-[2.25rem] border border-white/10 bg-[#020618] p-6 shadow-2xl shadow-black/30 md:p-8 lg:p-10">
-      <p class="mb-4 text-sm font-semibold uppercase tracking-[0.22em] text-white/70">{hero.kicker}</p>
+      <p class="mb-4 text-sm font-semibold uppercase tracking-[0.22em] text-white/70">{kicker}</p>
       <h1 class="max-w-3xl text-4xl font-bold leading-tight text-white md:text-6xl">{hero.headline}</h1>
       <p class="mt-6 max-w-2xl text-lg leading-8 text-white/88 md:text-xl">{hero.subheadline}</p>
 

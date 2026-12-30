@@ -6,7 +6,7 @@
 # ============================================================
 
 hero:
-  kicker: Klagenfurt am Wörthersee • Kardinalplatz 6
+  kicker: "{city} • {street}"
   headline: Handy & Tablet Reparatur in Klagenfurt
   subheadline: Schnell. Zuverlässig. Leistbar. Ihr Gerät ist bei uns in besten Händen.
   ctaPrimary:
@@ -17,7 +17,7 @@ hero:
     href: "#kontakt"
   quickContactHeadline: Schnellkontakt
   quickContactText: Für eine schnelle Einschätzung einfach Marke, Modell und Schaden nennen. Während der Öffnungszeiten melden wir uns rasch zurück.
-  quickContactNote: Direkt vor Ort am Kardinalplatz 6 oder per Anfrage über das Kontaktformular.
+  quickContactNote: Besuchen Sie uns vor Ort oder nutzen Sie das Kontaktformular.
   trustBadges:
     - text: Reparatur vor Ort
     - text: Erfahrene Techniker
@@ -36,7 +36,7 @@ trustBar:
       text: Reparieren statt ersetzen spart Geld und schont Ressourcen.
       icon: leaf
     - title: Zentral
-      text: Direkt in Klagenfurt am Kardinalplatz erreichbar.
+      text: Die Wegbeschreibung finden Sie unter Standort.
       icon: map-pin
 services:
   headline: Unsere Services
@@ -103,7 +103,7 @@ process:
       icon: phone
     - step: "2"
       title: Gerät vorbeibringen
-      description: Kommen Sie zu uns am Kardinalplatz 6 und wir prüfen Ihr Gerät direkt vor Ort.
+      description: Kommen Sie in unser Geschäft. Wir prüfen Ihr Gerät direkt vor Ort.
       icon: map-pin
     - step: "3"
       title: Diagnose & Reparatur

@@ -39,6 +39,14 @@ on:
         description: "Ort"
         required: false
         type: string
+      company_lat:
+        description: "Breitengrad bei Adressänderung (Dezimalpunkt)"
+        required: false
+        type: string
+      company_lng:
+        description: "Längengrad bei Adressänderung (Dezimalpunkt)"
+        required: false
+        type: string
       company_map_url:
         description: "Direkter Google-Maps-Link"
         required: false
@@ -68,6 +76,8 @@ jobs:
           COMPANY_STREET: ${{ inputs.company_street }}
           COMPANY_ZIP: ${{ inputs.company_zip }}
           COMPANY_CITY: ${{ inputs.company_city }}
+          COMPANY_LAT: ${{ inputs.company_lat }}
+          COMPANY_LNG: ${{ inputs.company_lng }}
           COMPANY_MAP_URL: ${{ inputs.company_map_url }}
         run: |
           npm run owner:update:business

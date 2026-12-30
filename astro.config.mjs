@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
+import { writeShopSummary } from './scripts/shop-summary.mjs';
 
 const base = process.env.PUBLIC_SITE_BASE || '/';
 
@@ -18,6 +19,8 @@ export default defineConfig({
     format: 'preserve'
   },
   integrations: [
+    // Replace the static fallback in the build output only.
+    { name: 'shop-summary', hooks: { 'astro:build:done': writeShopSummary } },
     sitemap({
       // Impressum and Datenschutz are served with <meta name="robots"
       // content="noindex">; listing them would contradict that.
