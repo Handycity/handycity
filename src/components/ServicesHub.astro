@@ -57,9 +57,10 @@ const cards = intents.map((intent) => {
       label: name
     }));
 
+  const ownerLabels = new Set(chips.map(({ label }) => label.trim().toLowerCase()));
   return {
     ...intent,
-    chips: [...chips, ...intent.customChips],
+    chips: [...chips, ...intent.customChips.filter(({ label }) => !ownerLabels.has(label.toLowerCase()))],
   };
 });
 ---
