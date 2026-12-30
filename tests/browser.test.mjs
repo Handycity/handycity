@@ -165,6 +165,28 @@ test('finding 22: the landscape menu scrolls to the final actions and Escape ret
   assert.ok(await toggle.evaluate((button) => button === document.activeElement));
 });
 
+for (const path of ['impressum', 'datenschutz']) {
+  test(`finding 32: ${path} retains every word, exposes headings and wraps working links`, async (t) => {
+    const page = await localPage(t, { viewport: { width: 320, height: 760 }, javaScriptEnabled: false });
+    await page.goto(new URL('/' + path + '/', page.url()).href);
+    const source = loadContentSync()[path];
+    const main = page.locator('main');
+    const text = (value) => value.replace(/\s+/g, ' ').trim();
+    assert.equal(text(await main.innerText()), text(source.headline + ' ' + source.content));
+    const headings = source.content.split('\n').filter((line) => /^(?:\d+\) |Kontakt$|Unternehmensgegenstand$)/.test(line));
+    assert.deepEqual(await main.getByRole('heading', { level: 2 }).allTextContents(), headings);
+    assert.ok(await main.locator('p').count());
+    for (const token of new Set(source.content.match(/https:\/\/[^\s<>"']+/g))) {
+      const url = token.replace(/[.,;:!?]+$/, '');
+      const parsed = URL.parse(url);
+      if (!parsed || parsed.username || parsed.password || url.includes('\\')) continue;
+      const link = main.getByRole('link', { name: url, exact: true }).first();
+      assert.equal(await link.getAttribute('href'), url);
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+  });
+}
+
 for (const javaScriptEnabled of [false, true]) {
   test(`finding 31: repair FAQ opens and closes by keyboard with JavaScript ${javaScriptEnabled ? 'on' : 'off'}`, async (t) => {
     const page = await localPage(t, { javaScriptEnabled, viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
