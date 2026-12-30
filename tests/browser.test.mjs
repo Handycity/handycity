@@ -119,6 +119,27 @@ async function chooseDevice(page, brand, model) {
   return calculator;
 }
 
+test('finding 22: the landscape menu scrolls to the final actions and Escape returns focus', async (t) => {
+  const page = await localPage(t, { viewport: { width: 667, height: 375 }, reducedMotion: 'reduce' });
+  const toggle = page.locator('header button');
+  const menu = page.getByRole('navigation', { name: 'Mobile Navigation' });
+  assert.equal(await toggle.getAttribute('aria-label'), 'Menü öffnen');
+  await toggle.press('Enter');
+  await menu.waitFor();
+  await menu.evaluate((nav) => { nav.scrollTop = nav.scrollHeight; });
+  for (const selector of ['[href$="kundenkarte"]', '[href^="tel:"]']) {
+    const box = await menu.locator(selector).boundingBox();
+    assert.ok(box.y >= 64 && box.y + box.height <= 375, `${selector} ends at ${box.y + box.height}px`);
+  }
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
+  assert.equal(await toggle.getAttribute('aria-label'), 'Menü schließen');
+  await menu.locator('a').last().press('Escape');
+  await menu.waitFor({ state: 'hidden' });
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await toggle.getAttribute('aria-label'), 'Menü öffnen');
+  assert.ok(await toggle.evaluate((button) => button === document.activeElement));
+});
+
 for (const width of [320, 390, 1280]) {
   test(`finding 4: repair and offer prices and delivery text fit at ${width}px`, async (t) => {
     const page = await localPage(t, { viewport: { width, height: 800 }, reducedMotion: 'reduce' });

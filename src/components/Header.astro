@@ -18,6 +18,7 @@ const cardHref = `${import.meta.env.BASE_URL}kundenkarte`;
     calls to action. */}
 <header
   x-data="{ open: false }"
+  @keydown.escape.window="if (open) { open = false; $refs.toggle.focus() }"
   class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-slate-200"
 >
   <div class="max-w-7xl mx-auto px-4 flex items-center justify-between gap-4 h-16">
@@ -62,10 +63,14 @@ const cardHref = `${import.meta.env.BASE_URL}kundenkarte`;
 
     <!-- Mobile menu button -->
     <button
+      type="button"
+      x-ref="toggle"
       @click="open = !open"
       class="lg:hidden p-2 text-slate-600 hover:text-brand"
+      aria-controls="mobile-menu"
       :aria-expanded="open.toString()"
       aria-label="Menü öffnen"
+      :aria-label="open ? 'Menü schließen' : 'Menü öffnen'"
     >
       <svg x-show="!open" xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       <svg x-show="open" x-cloak xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -79,7 +84,7 @@ const cardHref = `${import.meta.env.BASE_URL}kundenkarte`;
     x-cloak
     class="lg:hidden border-t border-slate-200 bg-white"
   >
-    <nav class="flex flex-col px-4 py-4 gap-3 text-sm font-medium text-slate-600" aria-label="Mobile Navigation">
+    <nav id="mobile-menu" class="flex max-h-[calc(100dvh-4rem-2px)] flex-col overflow-y-auto overscroll-contain px-4 py-4 gap-3 text-sm font-medium text-slate-600" aria-label="Mobile Navigation">
       <a href="#services" @click="open = false" class="hover:text-brand py-1">Services</a>
       <a href="#preisrechner" @click="open = false" class="hover:text-brand py-1">Preise</a>
       <a href="#geraete-retter-praemie" @click="open = false" class="hover:text-brand py-1">Geräte-Retter-Prämie</a>
