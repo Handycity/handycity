@@ -10,7 +10,7 @@ kundenkarte:
   kicker: Kundenkarte
   navLabel: Kundenkarte
   headline: Stempel sammeln, Prämie abholen
-  intro: Mit dem Handycity Pass sammeln Sie bei jedem Einkauf Stempel – direkt in Apple Wallet auf dem iPhone oder in Google Wallet auf Android. Eine eigene Handycity-App brauchen Sie dafür nicht.
+  intro: Speichern Sie den Handycity Pass direkt in Apple Wallet auf dem iPhone oder in Google Wallet auf Android. Eine eigene Handycity-App brauchen Sie dafür nicht.
   highlights:
     - Kostenlos anmelden
     - Ohne eigene App
@@ -72,7 +72,7 @@ kundenkarte:
   selfServiceNote: Schon Kunde? Hier ändern Sie Ihre Angaben, tragen Ihren Geburtstag nach oder holen die Karte auf ein neues Handy.
   page:
     title: Handycity Pass – die Kundenkarte von Handycity Klagenfurt
-    description: Stempel sammeln bei jedem Einkauf und eine Prämie abholen – die Kundenkarte von Handycity Klagenfurt für Apple Wallet und Google Wallet, ohne eigene App.
+    description: Die Kundenkarte von Handycity Klagenfurt für Apple Wallet und Google Wallet funktioniert ohne eigene App.
     faqHeadline: Häufige Fragen zur Kundenkarte
     faqTopic: kundenkarte
   links:

@@ -34,10 +34,11 @@ import KundenkartePreview from '../components/KundenkartePreview.astro';
 import KundenkarteTiers from '../components/KundenkarteTiers.astro';
 import { loadContentSync } from '../lib/content-store.mjs';
 import type { Content } from '../lib/content-types';
-import { stampCount } from '../lib/kundenkarte.mjs';
+import { stampCount, stampRuleCondition } from '../lib/kundenkarte.mjs';
 
 const content = loadContentSync() as Content;
 const { kundenkarte: data, company, faq } = content;
+const threshold = `Stempel sammeln beim ${stampRuleCondition(data.stampRules[0], data.wording)}.`;
 const joinHost = new URL(data.links.join).host;
 // Only this page shows the card's questions; the homepage FAQ keeps to repairs.
 const questions = faq.items.filter((item) => item.topic === data.page.faqTopic);
@@ -51,7 +52,7 @@ const externalIcon = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 
     works, questions. */}
 <Layout
   title={data.page.title}
-  description={data.page.description}
+  description={`${threshold} ${data.page.description}`}
   path="/kundenkarte"
   preloadHero={false}
   faqItems={questions}
@@ -69,7 +70,7 @@ const externalIcon = '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 
             {data.kicker} · {data.programName}
           </p>
           <h1 id="kk-title" class="text-4xl font-bold tracking-tight text-ink md:text-5xl">{data.headline}</h1>
-          <p class="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">{data.intro}</p>
+          <p class="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">{threshold} {data.intro}</p>
 
           <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-slate-700">
             {data.highlights.map((text) => (
