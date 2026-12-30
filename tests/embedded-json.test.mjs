@@ -7,7 +7,7 @@ test('finding 12: embedded prices and structured data preserve text containing H
   const html = await buildFixture(t, (content) => {
     content.calculator.prices[0].repair = label;
     content.company.name = label;
-    content.faq.items[0].answer = label;
+    content.faq.items.unshift({ question: 'Testfrage?', answer: label });
   });
   assert.equal(html.includes('<b id="fixture-tag">'), false);
   const prices = JSON.parse(html.match(/<script id="repair-price-data"[^>]*>(.*?)<\/script>/s)[1]);

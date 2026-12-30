@@ -4,30 +4,52 @@ import { after, before, test } from 'node:test';
 import { preview } from 'astro';
 import { loadContentSync } from '../src/lib/content-store.mjs';
 import { absoluteDate } from '../src/lib/saved-dates.mjs';
+import { buildFixtureDir } from './build-fixture.mjs';
+import { listing } from './script-fixture.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-let origin;
+const { reviews, willhaben } = loadContentSync();
+const carouselItems = reviews.items.length >= 2 ? reviews.items : [
+  { name: 'Test A', text: 'Erste Testbewertung', rating: 4 },
+  { name: 'Test B', text: 'Zweite Testbewertung', rating: 5 }
+];
 let browser;
 let server;
+let sampleServer;
 
-before(async () => {
-  server = await preview({
-    outDir: process.env.TEST_DIST || './dist',
+function startPreview(outDir) {
+  return preview({
+    outDir,
     server: { host: '127.0.0.1', port: 0 },
     vite: { preview: { strictPort: true } },
     logLevel: 'error'
   });
-  origin = `http://127.0.0.1:${server.port}`;
+}
+
+before(async (t) => {
+  server = await startPreview(process.env.TEST_DIST || './dist');
+  // Keep the rotation and wrapping checks meaningful even when the owner
+  // temporarily has no listings or only one review. Never change the release.
+  if (reviews.items.length < 2 || !willhaben.offers.length) {
+    const dir = await buildFixtureDir(t, (content) => {
+      content.reviews.items = carouselItems;
+      if (!content.willhaben.offers.length) content.willhaben.offers = [listing(1234567890)];
+    });
+    sampleServer = await startPreview(dir);
+  }
   const executablePath = process.env.CHROME_PATH;
   browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
 });
 
 after(async () => {
   await browser?.close();
+  await sampleServer?.stop();
   await server?.stop();
 });
 
-async function localPage(t, { blockAlpine, at, clockAt, ...options } = {}) {
+async function localPage(t, { blockAlpine, at, clockAt, sample, ...options } = {}) {
+  const port = sample && sampleServer ? sampleServer.port : server.port;
+  const origin = `http://127.0.0.1:${port}`;
   const context = await browser.newContext({ serviceWorkers: 'block', ...options });
   t.after(() => context.close());
   await context.route('**/*', (route) => {
@@ -209,11 +231,10 @@ test('finding 24: input edges and keyboard outlines contrast with their surround
 });
 
 test('finding 25: one rated review is accessible and focus or manual pause stops rotation', async (t) => {
-  const page = await localPage(t, { clockAt: '2026-12-01T10:00:00Z' });
+  const page = await localPage(t, { clockAt: '2026-12-01T10:00:00Z', sample: true });
   const section = page.locator('#bewertungen');
-  const items = loadContentSync().reviews.items.filter((item) => item.text);
+  const items = carouselItems;
   assert.equal(await section.locator('article').count(), items.length);
-  if (!items.length) return;
   const active = section.getByRole('article');
   assert.equal(await active.count(), 1);
   const current = async () => {
@@ -222,10 +243,6 @@ test('finding 25: one rated review is accessible and focus or manual pause stops
     assert.ok((await active.textContent()).includes(`${items[index].rating} von 5 Sternen`));
     return index;
   };
-  if (items.length === 1) {
-    assert.equal(await current(), 0);
-    return;
-  }
   const next = section.getByRole('button', { name: 'Nächste Rezension' });
   await next.focus();
   const initial = await current();
@@ -249,7 +266,7 @@ test('finding 26: marketplace preview refers visitors to Willhaben for availabil
   const page = await localPage(t, { viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
   const offers = page.locator('#handy-kaufen');
   const copy = await offers.textContent();
-  const { willhaben } = loadContentSync();
+  assert.equal(await page.locator('#bewertungen article').count(), reviews.items.length);
   assert.equal(await offers.locator('article').count(), willhaben.offers.length);
   assert.doesNotMatch(copy, /Live-Sync|aktuelle Anzeigen|live synchronisiert/i);
   assert.match(copy, /Verfügbarkeit.*auf Willhaben prüfen/);
@@ -260,7 +277,8 @@ test('finding 26: marketplace preview refers visitors to Willhaben for availabil
 
 for (const width of [320, 390, 1280]) {
   test(`finding 4: repair and offer prices and delivery text fit at ${width}px`, async (t) => {
-    const page = await localPage(t, { viewport: { width, height: 800 }, reducedMotion: 'reduce' });
+    const page = await localPage(t, { viewport: { width, height: 800 }, reducedMotion: 'reduce', sample: true });
+    assert.ok(await page.locator('#handy-kaufen article').count());
     const prices = JSON.parse(await page.locator('#repair-price-data').textContent());
     const sample = prices.find((row) => row.device === 'iPhone 11 Pro Max' && row.repair === 'Klingeltonlautsprecher') ?? prices[0];
     const calculator = await chooseDevice(page, sample.brand, sample.device);

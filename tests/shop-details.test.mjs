@@ -24,8 +24,19 @@ test('finding 19: all opening-hour summaries and search data include a short Fri
 
 test('finding 20: a move updates map, directions, address and the public shop summary together', async (t) => {
   const { run, read, seed } = await scriptFixture(t);
-  await seed(({ hero, company }) => {
+  await seed(({ hero, company, site, kundenkarte, willhaben, reviews }) => {
+    company.phone = '+43 000 999';
+    company.phoneDisplay = '+43 000 9 99';
+    hero.kicker = '{city} • {street}';
+    hero.headline = 'Reparatur in {shortCity}';
     hero.ctaPrimary.href = 'tel:' + company.phone.replace(/\s/g, '');
+    site.title = 'Service in {shortCity}';
+    site.description = 'Kontakt in {shortCity} unter {phone}';
+    kundenkarte.page.title = 'Karte in {shortCity}';
+    kundenkarte.page.description = 'Kundenkarte in {shortCity}';
+    willhaben.highlights = ['Selbstabholung in {shortCity}'];
+    // Historical customer wording remains intact when the business moves.
+    reviews.items = [{ name: 'Test', text: 'Am Kardinalplatz in Klagenfurt', rating: 4 }];
   });
   const address = { COMPANY_STREET: 'Testgasse 32', COMPANY_ZIP: '8010', COMPANY_CITY: 'Graz' };
   await run('update-business-info.mjs', {
@@ -41,10 +52,15 @@ test('finding 20: a move updates map, directions, address and the public shop su
   const summary = await fs.readFile(path.join(dir, 'llms.txt'), 'utf8');
   const loyalty = await fs.readFile(path.join(dir, 'kundenkarte.html'), 'utf8');
   for (const page of [html, loyalty]) {
-    assert.ok(!/Klagenfurt|918\s*559|\{(?:shortCity|phone)\}/.test(page), 'stale location or number');
-    assert.ok(/<title>[^<]*Graz/.test(page));
+    assert.ok(/<title>[^<]*Graz<\/title>/.test(page));
+    assert.ok(/<meta property="og:image:alt" content="[^"]*Smartphone-Reparatur in Graz"/.test(page));
+    assert.ok(/<meta name="description" content="[^"]*in Graz/.test(page));
   }
-  assert.ok(html.includes('tel:+43000111'));
+  assert.ok(html.includes('Kontakt in Graz unter +43 000 111'));
+  assert.ok(html.includes('Am Kardinalplatz in Klagenfurt'));
+  const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/)[0];
+  assert.ok(header.includes('tel:+43000111') && header.includes('+43 000 111'));
+  assert.ok(html.includes('Graz • Testgasse 32'));
   assert.ok(html.includes('Selbstabholung in Graz'));
   assert.ok(/<h1[^>]*>[^<]*Graz/.test(html));
   for (const value of Object.values(address)) {
@@ -54,7 +70,6 @@ test('finding 20: a move updates map, directions, address and the public shop su
   assert.ok(html.includes('maps?q=47.07,15.43'));
   assert.ok(html.includes('destination=47.07,15.43'));
   assert.ok(html.includes('query=47.07,15.43'));
-  assert.doesNotMatch(html, /Kardinalplatz/);
   for (const value of ['+43 000 111', 'info@example.invalid', '10:00–12:30', 'query=47.07,15.43']) {
     assert.ok(summary.includes(value), value);
   }
@@ -77,7 +92,7 @@ test('finding 20: an incomplete or invalid coordinate pair leaves the old addres
   const original = (await read()).company;
   for (const coordinates of [{}, { COMPANY_LAT: '47' }, { COMPANY_LAT: '91', COMPANY_LNG: '15' },
     { COMPANY_LAT: '-5', COMPANY_LNG: '181' }, { COMPANY_LAT: 'x', COMPANY_LNG: '15' }]) {
-    await assert.rejects(run('update-business-info.mjs', { COMPANY_STREET: 'Testgasse 32', ...coordinates }), /coordinates/i);
+    await assert.rejects(run('update-business-info.mjs', { COMPANY_STREET: original.address.street + 'a', ...coordinates }), /coordinates/i);
     assert.deepEqual((await read()).company, original);
   }
 });

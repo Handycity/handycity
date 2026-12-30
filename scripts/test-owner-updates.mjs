@@ -308,19 +308,30 @@ try {
 
   runScript('scripts/update-kundenkarte.mjs', {
     KUNDENKARTE_HEADLINE: 'ZZ Stempel sammeln',
-    KUNDENKARTE_REWARD: 'ZZ Hülle gratis'
+    KUNDENKARTE_REWARD: 'ZZ Hülle gratis',
+    KUNDENKARTE_STAMPS_REQUIRED: '6',
+    KUNDENKARTE_STAMP_RULES: 'ab 25 = 1 | über 50 = 2',
+    KUNDENKARTE_BIRTHDAY_STAMPS: '1',
+    KUNDENKARTE_REFERRAL_STAMPS: '1'
   });
   content = await readCurrentContent();
   assert.equal(content.kundenkarte.headline, 'ZZ Stempel sammeln', 'Kundenkarte headline was not updated.');
   assert.equal(content.kundenkarte.reward, 'ZZ Hülle gratis', 'Kundenkarte reward was not updated.');
 
+  // Both sides start with known test rules, independent of the current campaign.
+  const originalRules = (card) => {
+    card.stampsRequired = 6;
+    card.about = '1 Stempel je Einkauf ab 25 €, 2 Stempel bei einem Einkauf über 50 €.';
+    card.terms = card.about + ' Freunde einladen: Beide bekommen 1 Stempel. Am Geburtstag 1 Stempel.' +
+      '\n\nMehr Infos auf: ' + content.kundenkarte.links.terms;
+  };
   // The card still offers the old reward: publishing must be refused.
-  let fixture = await writePreviewFixture(() => {});
+  let fixture = await writePreviewFixture((card) => { originalRules(card); card.reward = 'ZZ Alte Prämie'; });
   let output = runScriptExpectingFailure('scripts/sync-stempari-campaign.mjs', { STEMPARI_PREVIEW_FILE: fixture }, ['--check']);
   assert.match(output, /Prämie: Seite sagt „ZZ Hülle gratis“/, 'Drift check did not name the reward mismatch.');
 
   // Once the card says the same, it passes.
-  fixture = await writePreviewFixture((card) => { card.reward = 'ZZ Hülle gratis'; });
+  fixture = await writePreviewFixture((card) => { originalRules(card); card.reward = 'ZZ Hülle gratis'; });
   runScript('scripts/sync-stempari-campaign.mjs', { STEMPARI_PREVIEW_FILE: fixture }, ['--check']);
 
   runScript('scripts/update-kundenkarte.mjs', {
