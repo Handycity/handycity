@@ -9,8 +9,8 @@ kundenkarte:
   programName: Handycity Pass
   kicker: Kundenkarte
   navLabel: Kundenkarte
-  headline: Stempel sammeln, Prämie abholen
-  intro: Speichern Sie den Handycity Pass direkt in Apple Wallet auf dem iPhone oder in Google Wallet auf Android. Eine eigene Handycity-App brauchen Sie dafür nicht.
+  headline: "{stamps} sammeln."
+  intro: Keine eigene Handycity-App nötig.
   highlights:
     - Kostenlos anmelden
     - Ohne eigene App
@@ -35,11 +35,11 @@ kundenkarte:
   bonusRules:
     - type: empfehlung
       label: Freunde einladen
-      note: Gilt für Sie und die eingeladene Person – für Sie, sobald die neue Karte zum ersten Mal bei uns einkauft.
+      note: Sie beide erhalten den Bonus. Ihren bekommen Sie, sobald die eingeladene Person zum ersten Mal mit der Karte einkauft.
       stamps: 1
     - type: geburtstag
       label: Geburtstag
-      note: Wenn Sie Ihren Geburtstag freiwillig angeben, an Ihrem Geburtstag geschenkt.
+      note: Sie erhalten den Bonus zum Geburtstag, wenn Sie Ihr Geburtsdatum freiwillig angeben.
       stamps: 1
   wording:
     purchase: Einkauf
@@ -47,16 +47,16 @@ kundenkarte:
   stepsHeadline: So funktioniert’s
   steps:
     - step: "1"
-      title: Karte holen
-      description: Mit Name und E-Mail-Adresse anmelden und die Karte in Apple Wallet oder Google Wallet speichern.
+      title: In der Wallet speichern
+      description: Speichern Sie Ihre Karte in Apple Wallet auf dem iPhone oder in Google Wallet auf Android.
     - step: "2"
-      title: Beim Einkauf vorzeigen
-      description: Zeigen Sie an der Kassa den QR-Code auf Ihrer Karte. Wir stempeln, Ihre Karte zeigt den neuen Stand.
+      title: An der Kassa vorzeigen
+      description: Wir scannen Ihren QR-Code und Sie sehen gleich Ihren neuen Stempelstand.
     - step: "3"
       title: Prämie abholen
       description: Ist die Karte voll, lösen Sie die Prämie bei Ihrem nächsten Besuch im Geschäft ein.
   card:
-    caption: Vorschau – so sieht Ihre Karte nach der Anmeldung aus.
+    caption: Beispielkarte · Für Apple Wallet und Google Wallet
     namePlaceholder: Ihr Name
     codeHint: Ihr persönlicher QR-Code zum Stempeln
     labels:
@@ -65,10 +65,10 @@ kundenkarte:
       reward: Prämie
       remaining: Noch
   cta:
-    join: Jetzt Karte holen
+    join: Kostenlos Karte holen
     terms: Teilnahmebedingungen
     selfService: Meine Karte verwalten
-  joinNote: Die Anmeldung läuft auf der Plattform unseres Dienstleisters Stempari.
+  joinNote: Anmeldung mit Name und E-Mail bei Stempari.
   selfServiceNote: Schon Kunde? Hier ändern Sie Ihre Angaben, tragen Ihren Geburtstag nach oder holen die Karte auf ein neues Handy.
   page:
     title: Handycity Pass – die Kundenkarte von Handycity {shortCity}

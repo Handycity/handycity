@@ -6,8 +6,43 @@ import { loadContent } from '../src/lib/content-store.mjs';
 import { formatEuro } from '../src/lib/kundenkarte.mjs';
 import { collectContentErrors } from '../src/lib/content-schema.mjs';
 import { compareWithCard, parseRules } from '../scripts/lib/stempari.mjs';
+import { buildFixtureDir } from './build-fixture.mjs';
 
 const { facts } = JSON.parse(await fs.readFile('src/data/stempari/campaign.json', 'utf8'));
+
+test('pass invitation and page reflect changed rewards, thresholds, stamp counts and bonuses', async (t) => {
+  const baseline = structuredClone((await loadContent()).kundenkarte);
+  const dir = await buildFixtureDir(t, ({ kundenkarte: card }) => {
+    card.stampsRequired = 8;
+    card.reward = 'Ein Ladekabel gratis';
+    card.headline = 'Im Geschäft sammeln';
+    card.highlights = ['Mein Vorteil'];
+    card.rulesHeadline = 'Meine Sammelregeln';
+    card.stampRules = [
+      { comparison: 'über', amount: 30.5, stamps: 2 },
+      { comparison: 'ab', amount: 60, stamps: 3 },
+      { comparison: 'über', amount: 90, stamps: 4 }
+    ];
+    card.bonusRules = [{ type: 'empfehlung', label: 'Empfehlung', note: 'Beim ersten Einkauf.', stamps: 3 }];
+  });
+  const text = (value) => value.replace(/<[^>]*>/g, ' ').replace(/\s+/gu, ' ').trim();
+  const home = await fs.readFile(path.join(dir, 'index.html'), 'utf8');
+  const card = await fs.readFile(path.join(dir, 'kundenkarte.html'), 'utf8');
+  assert.deepEqual((await loadContent()).kundenkarte, baseline);
+  const invitation = text(home.match(/<aside id="pass"[^>]*>(.*?)<\/aside>/s)?.[1] ?? '');
+  const page = text(card.match(/<main[^>]*>(.*?)<\/main>/s)[1]);
+  for (const copy of [invitation, page]) {
+    assert.match(copy, /8 Stempel/);
+    assert.match(copy, /Ein Ladekabel gratis/);
+    assert.match(copy, /über 30,50 €/i);
+    assert.doesNotMatch(copy, /6 Stempel|25 €|über 50 €|Panzerglas/);
+  }
+  assert.match(page, /über 30,50 €.*2 Stempel.*ab 60 €.*3 Stempel.*über 90 €.*4 Stempel/);
+  assert.doesNotMatch(page, /bei ab /);
+  assert.match(page, /Empfehlung.*3 Stempel.*Beim ersten Einkauf/);
+  assert.match(page, /Im Geschäft sammeln.*Meine Sammelregeln.*Mein Vorteil/);
+  assert.doesNotMatch(page, /Zum Geburtstag/);
+});
 
 test('finding 18: combined earning and bonus conditions require review', async () => {
   const { kundenkarte } = await loadContent();

@@ -47,7 +47,7 @@ after(async () => {
   await server?.stop();
 });
 
-async function localPage(t, { blockAlpine, at, clockAt, sample, ...options } = {}) {
+async function localPage(t, { blockAlpine, at, clockAt, sample, pauseClock, ...options } = {}) {
   const port = sample && sampleServer ? sampleServer.port : server.port;
   const origin = `http://127.0.0.1:${port}`;
   const context = await browser.newContext({ serviceWorkers: 'block', ...options });
@@ -60,9 +60,134 @@ async function localPage(t, { blockAlpine, at, clockAt, sample, ...options } = {
   const page = await context.newPage();
   if (at) await page.clock.setFixedTime(new Date(at));
   if (clockAt) await page.clock.install({ time: new Date(clockAt) });
+  if (pauseClock) await page.clock.pauseAt(new Date(Date.parse(clockAt) + 1000));
   page.setDefaultTimeout(5000);
   await page.goto(origin);
   return page;
+}
+
+const passClock = { clockAt: '2026-12-10T12:00:00Z', pauseClock: true, reducedMotion: 'reduce' };
+
+test('pass invitation counts only visible time, never takes focus, closes with Escape and stays closed', async (t) => {
+  const page = await localPage(t, { ...passClock, viewport: { width: 1440, height: 900 } });
+  const notice = page.locator('#pass');
+  const logo = page.locator('header a').first();
+  await logo.focus();
+  const visibility = (hidden) => page.evaluate((hidden) => {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, hidden);
+  await page.clock.fastForward(3000);
+  await visibility(true);
+  await page.clock.fastForward(30000);
+  await visibility(false);
+  await page.clock.fastForward(3999);
+  assert.ok(!(await notice.isVisible()));
+  await page.clock.fastForward(1);
+  assert.ok(await notice.isVisible());
+  assert.ok(await logo.evaluate((a) => a === document.activeElement));
+  assert.equal(await notice.getByRole('link').getAttribute('href'), '/kundenkarte');
+  assert.equal(await page.getByRole('dialog').count(), 0);
+  await notice.getByRole('link').focus();
+  await page.keyboard.press('Tab');
+  assert.ok(await notice.getByRole('button', { name: 'Hinweis schließen' }).evaluate((b) => b === document.activeElement));
+  await page.keyboard.press('Escape');
+  assert.ok(!(await notice.isVisible()));
+  await page.reload();
+  await page.clock.fastForward(9000);
+  assert.ok(!(await notice.isVisible()));
+});
+
+test('pass invitation waits for space on a phone and does not cover controls', async (t) => {
+  const page = await localPage(t, { ...passClock, viewport: { width: 390, height: 844 } });
+  const notice = page.locator('#pass');
+  await page.evaluate(() => {
+    const control = document.createElement('button');
+    control.id = 'fixture-control';
+    control.style.cssText = 'position:fixed;bottom:40px;right:60px;height:44px;width:44px';
+    document.querySelector('main').append(control);
+  });
+  await page.clock.fastForward(7000);
+  assert.ok(!(await notice.isVisible()));
+  await page.locator('#fixture-control').evaluate((button) => { button.hidden = true; });
+  await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+  await page.clock.runFor(100);
+  assert.ok(await notice.isVisible());
+  assert.ok(await notice.evaluate((el) => el.getBoundingClientRect().right <= innerWidth));
+  await notice.getByRole('button').press('Enter');
+  assert.ok(!(await notice.isVisible()));
+});
+
+test('pass invitation respects another display in this tab while an older homepage was cached', async (t) => {
+  const page = await localPage(t, { ...passClock, viewport: { width: 1440, height: 900 } });
+  await page.clock.fastForward(3000);
+  await page.evaluate(() => {
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+    sessionStorage.setItem('hc-pass-seen', '1');
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  await page.clock.fastForward(5000);
+  assert.ok(!(await page.locator('#pass').isVisible()));
+});
+
+for (const state of ['mobile menu', 'contact form', 'calculator', 'back navigation']) {
+  test(`pass invitation steps aside after opening for ${state}`, async (t) => {
+    const page = await localPage(t, { ...passClock, viewport: { width: 390, height: 844 } });
+    const notice = page.locator('#pass');
+    await page.clock.fastForward(7000);
+    assert.ok(await notice.isVisible());
+    if (state === 'mobile menu') await page.locator('header button').press('Enter');
+    if (state === 'contact form') await page.locator('form input:not([type="hidden"])').first().focus();
+    if (state === 'calculator') await page.locator('#preisrechner button').first().focus();
+    if (state === 'back navigation') {
+      await page.evaluate(() => {
+        window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      });
+    }
+    await page.clock.runFor(100);
+    assert.ok(!(await notice.isVisible()));
+  });
+}
+
+for (const state of ['mobile menu', 'contact form', 'calculator', 'blocked storage']) {
+  test(`pass invitation stays out of the way with ${state}`, async (t) => {
+    const page = await localPage(t, { ...passClock, viewport: { width: 390, height: 844 } });
+    if (state === 'mobile menu') await page.locator('header button').press('Enter');
+    if (state === 'contact form') await page.locator('form input:not([type="hidden"])').first().focus();
+    if (state === 'calculator') await page.locator('#preisrechner button').first().focus();
+    if (state === 'blocked storage') {
+      await page.addInitScript(() => Object.defineProperty(window, 'sessionStorage', {
+        get() { throw new DOMException('Unavailable', 'SecurityError'); }
+      }));
+      await page.reload();
+    }
+    await page.clock.fastForward(8000);
+    assert.equal(await page.locator('#pass').count(), 1);
+    assert.ok(!(await page.locator('#pass').isVisible()));
+  });
+}
+
+for (const width of [320, 1440]) {
+  test(`pass page works without JavaScript at ${width}px, with all actions and no sticky bar`, async (t) => {
+    const page = await localPage(t, { javaScriptEnabled: false, viewport: { width, height: 820 } });
+    const { kundenkarte: card } = loadContentSync();
+    assert.ok(!(await page.locator('#pass').isVisible()));
+    const route = page.locator('footer a[href$="kundenkarte"]').first();
+    await route.click();
+    await page.waitForURL('**/kundenkarte');
+    assert.equal(await page.locator('#kk-sticky, #pass').count(), 0);
+    const main = page.locator('main');
+    const heading = (await main.locator('h1').innerText()).replace(/\s+/gu, ' ');
+    assert.ok(heading.includes(card.reward));
+    assert.ok(heading.includes(`${card.stampsRequired} ${card.wording.stamps}`));
+    for (const link of Object.values(card.links)) assert.ok(await main.locator(`a[href="${link}"]`).first().isVisible());
+    assert.ok(await page.locator('footer a[href$="datenschutz"]').isVisible());
+    const question = main.locator('summary').first();
+    await question.press('Enter');
+    assert.ok(await main.locator('details[open] p').first().isVisible());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  });
 }
 
 for (const state of ['open', 'restored']) {

@@ -5,6 +5,7 @@ import Hero from '../components/Hero.astro';
 import TrustBar from '../components/TrustBar.astro';
 import ServicesHub from '../components/ServicesHub.astro';
 import PriceCalculator from '../components/PriceCalculator.astro';
+import PassInvitation from '../components/PassInvitation.astro';
 import GeraeteRetterPraemie from '../components/GeraeteRetterPraemie.astro';
 import Brands from '../components/Brands.astro';
 import Trust from '../components/Trust.astro';
@@ -33,6 +34,7 @@ const homepageFaq = { ...content.faq, items: content.faq.items.filter((item) => 
 ---
 <Layout faqItems={homepageFaq.items}>
   <Header company={content.company} cardLabel={content.kundenkarte.navLabel} />
+  <PassInvitation data={content.kundenkarte} />
   <main id="main">
     <Hero hero={content.hero} company={content.company} hours={content.hours} />
     <TrustBar trustBar={content.trustBar} reviews={content.reviews} />

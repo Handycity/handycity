@@ -645,6 +645,8 @@ Felder (leer lassen = unveraendert):
 - `headline`, `intro`: Text ohne Zahlen wie „6 Stempel“ oder „25 €“. Zahlen
   stehen nur in den Feldern unten, sonst widerspricht die Ueberschrift der
   Karte, sobald sich eine Regel aendert. Der Workflow lehnt solche Texte ab.
+  In der Überschrift setzt `{stamps}` die aktuelle Stempelzahl ein, etwa in
+  `{stamps} sammeln.` Die Prämie ergänzt die Seite automatisch.
 - `praemie`: genau so geschrieben wie auf der Karte
 - `stempel_bis_praemie`: z. B. `6`
 - `stempelregeln`: z. B. `ab 25 = 1 | über 50 = 2`
@@ -964,8 +966,8 @@ Texte koennen direkt hier geaendert werden:
 
 ```yaml
   navLabel: Kundenkarte            # Link im Menue und in der Fusszeile der Startseite
-  highlights:                      # 1 bis 4 kurze Punkte unter der Einleitung
-    - Kostenlos anmelden           # der erste steht am Handy auch in der Leiste unten
+  highlights:                      # 1 bis 4 kurze Punkte bei der Anmeldung am Seitenende
+    - Kostenlos anmelden
     - Ohne eigene App
   requirements:
     headline: Das brauchen Sie
@@ -977,8 +979,10 @@ Texte koennen direkt hier geaendert werden:
 
 Auch hier keine Zahlen wie „6 Stempel“ oder „25 €“ in den Texten: die Seite
 zeigt sie aus den Regeln. `npm run content:validate` lehnt solche Texte ab.
-Den ersten Punkt unter `highlights` kurz halten (etwa 25 Zeichen), sonst
-wird er am Handy abgeschnitten.
+Der Hinweis auf der Startseite übernimmt Prämie, Stempelzahl und erste
+Einkaufsgrenze aus denselben Regeln. Er erscheint frühestens nach sieben
+sichtbaren Sekunden einmal pro Tab, wenn genug Platz frei ist. Die Links
+im Menü und in der Fußzeile bleiben unabhängig davon erreichbar.
 
 --------------------------------------------------
 ### 6.10 Impressum / Datenschutz

@@ -1,0 +1,10 @@
+<svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {Array.from({ length: 34 }, (_, i) => (
+    <ellipse cx={340 + i * 1.6} cy={20 + i * 3} rx={32 + i * 4.5} ry={43 + i * 5.2}
+      transform={`rotate(${28 + i * 1.2} 340 30)`} fill="none" stroke="currentColor" stroke-width=".75" />
+  ))}
+</svg>
+
+<style>
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: .19; }
+</style>

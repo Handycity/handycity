@@ -14,7 +14,8 @@ export async function buildFixtureDir(t, edit, preload) {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'handycity-site-'));
   t.after(() => fs.rm(tmp, { recursive: true, force: true }));
   // Start from the release's selected source. Only serialize into our own directory.
-  const { content } = await readContent();
+  // The content store caches reads. Keep fixture edits out of later tests.
+  const content = structuredClone((await readContent()).content);
   edit(content);
   const source = path.join(tmp, 'content');
   await fs.mkdir(source);

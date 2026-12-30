@@ -82,6 +82,11 @@ datenschutz:
 
     5) Kundenkarte „Handycity Pass“
 
+    Die Startseite merkt sich im Sitzungsspeicher dieses Browser-Tabs
+    (sessionStorage, „hc-pass-seen“), ob der Hinweis auf die Kundenkarte
+    schon angezeigt wurde. Der Eintrag enthält nur den Wert „1“, keine
+    persönliche Kennung. Er wird nicht an uns oder an Dritte übertragen.
+
     Verantwortlich für die Daten Ihrer Kundenkarte ist die Handycity A.K. GmbH
     (Kontakt siehe Punkt 1). Die technische Plattform betreibt in unserem
     Auftrag Argjend Syla (Stempari, stempari.at) als Auftragsverarbeiter nach

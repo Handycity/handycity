@@ -197,6 +197,9 @@ a warning and not a failure because a colour cannot mislead a customer.
 
 ## 11. Loyalty card page layout: a start page
 
+> The layout, including the sticky phone button, was superseded on 2026-12-30
+> by decision 13. The printed address and provider links in decision 9 still apply.
+
 **Date:** 2026-12-04
 **Choice:** `/kundenkarte` follows the GOV.UK Design System's "Start using a
 service" pattern: what the card is, what you need, one start button, and
@@ -245,3 +248,18 @@ within the new selector library's supported range.
 Remove the overrides when SVGO accepts patched versions directly. Run
 `npm ci --ignore-scripts`, `npm audit`, `node --test tests/svg-selectors.test.mjs`
 and `npm run build` to verify the change.
+
+---
+
+## 13. Loyalty card invitation and reward page (2026-12-30)
+
+The homepage links to `/kundenkarte` from the menu, footer and an optional
+invitation. After seven visible seconds, the invitation waits for room clear
+of controls. It takes no focus. Escape and the close button dismiss it.
+The anonymous `hc-pass-seen` flag in session storage limits it to one display
+per tab. If storage is unavailable, the invitation stays hidden.
+
+The card page shows the current reward, stamp target and purchase thresholds
+before signup. The engraved card is an illustration. The page keeps signup
+and management links in normal document flow, with no sticky bar or automatic
+forward. The full page and FAQ work without JavaScript.
