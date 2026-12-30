@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
 import { preview } from 'astro';
+import { loadContentSync } from '../src/lib/content-store.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const port = 45127;
@@ -203,6 +204,43 @@ test('finding 24: input edges and keyboard outlines contrast with their surround
     const ratio = await element.evaluate(contrast, 'outline');
     assert.ok(ratio >= 3, `focus outline contrast ${ratio.toFixed(2)}:1`);
   }
+});
+
+test('finding 25: one rated review is accessible and focus or manual pause stops rotation', async (t) => {
+  const page = await localPage(t, { clockAt: '2026-12-01T10:00:00Z' });
+  const section = page.locator('#bewertungen');
+  const items = loadContentSync().reviews.items.filter((item) => item.text);
+  assert.equal(await section.locator('article').count(), items.length);
+  if (!items.length) return;
+  const active = section.getByRole('article');
+  assert.equal(await active.count(), 1);
+  const current = async () => {
+    const index = await section.locator('article').evaluateAll((slides) =>
+      slides.findIndex((slide) => slide.getAttribute('aria-hidden') !== 'true'));
+    assert.ok((await active.textContent()).includes(`${items[index].rating} von 5 Sternen`));
+    return index;
+  };
+  if (items.length === 1) {
+    assert.equal(await current(), 0);
+    return;
+  }
+  const next = section.getByRole('button', { name: 'Nächste Rezension' });
+  await next.focus();
+  const initial = await current();
+  await page.clock.fastForward(6000);
+  assert.equal(await current(), initial);
+  await next.press('Enter');
+  const selected = await current();
+  assert.equal(selected, (initial + 1) % items.length);
+  const pause = section.getByRole('button', { name: 'Automatisches Weiterblättern pausieren' });
+  await pause.press('Enter');
+  await page.locator('#kontakt input').first().focus();
+  await page.clock.fastForward(6000);
+  assert.equal(await current(), selected);
+  await section.getByRole('button', { name: 'Rezensionen automatisch weiterblättern' }).press('Enter');
+  await page.locator('#kontakt input').first().focus();
+  await page.clock.fastForward(6000);
+  assert.equal(await current(), (selected + 1) % items.length);
 });
 
 for (const width of [320, 390, 1280]) {
