@@ -8,7 +8,7 @@ on:
         required: false
         type: string
       max_offers:
-        description: "Maximale Anzahl an Angeboten"
+        description: "Maximale Anzahl an Angeboten (1 bis 24)"
         required: false
         default: "12"
         type: string

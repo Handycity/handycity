@@ -1,8 +1,13 @@
 import { failOnValidationErrors, readContent, writeContent } from './lib/content-admin.mjs';
+import { isWillhabenUrl } from '../src/lib/willhaben-links.mjs';
+import { readLimited } from './lib/read-limited.mjs';
 
 const DEFAULT_SHOP_URL = 'https://www.willhaben.at/iad/shop/handycity-ak-gmbh';
 const SHOP_URL = process.env.WILLHABEN_SHOP_URL || DEFAULT_SHOP_URL;
 const MAX_OFFERS = Number(process.env.WILLHABEN_MAX_OFFERS || '12');
+if (!Number.isInteger(MAX_OFFERS) || MAX_OFFERS < 1 || MAX_OFFERS > 24) {
+  throw new Error('WILLHABEN_MAX_OFFERS must be an integer from 1 to 24.');
+}
 
 const REQUEST_HEADERS = {
   'accept-language': 'de-AT,de;q=0.9,en;q=0.8',
@@ -37,10 +42,9 @@ function unique(values) {
 }
 
 function absoluteWillhabenUrl(value) {
-  if (!value) return '';
-  if (value.startsWith('http://') || value.startsWith('https://')) return value;
-  if (value.startsWith('/')) return `https://www.willhaben.at${value}`;
-  return `https://www.willhaben.at/${value.replace(/^\/+/, '')}`;
+  const url = URL.parse(value, DEFAULT_SHOP_URL)?.href;
+  if (!isWillhabenUrl(url, 'listing')) throw new Error('Invalid Willhaben listing URL.');
+  return url;
 }
 
 function extractCodeFromUrl(url = '') {
@@ -75,15 +79,15 @@ function extractShopOfferUrls(html) {
   if (itemList) {
     return unique(
       itemList.itemListElement
-        .map((item) => absoluteWillhabenUrl(item?.url || item?.item?.url || item?.item?.['@id']))
         .slice(0, MAX_OFFERS)
+        .map((item) => absoluteWillhabenUrl(item?.url || item?.item?.url || item?.item?.['@id']))
     );
   }
 
   return unique(
-    [...html.matchAll(/\/iad\/kaufen-und-verkaufen\/d\/[^"' <]+/g)]
-      .map((match) => absoluteWillhabenUrl(match[0]))
+    [...html.matchAll(/href=["']([^"' <>]*\/iad\/kaufen-und-verkaufen\/d\/[^"' <>]+)["']/gi)]
       .slice(0, MAX_OFFERS)
+      .map((match) => absoluteWillhabenUrl(match[1]))
   );
 }
 
@@ -179,17 +183,22 @@ function formatVerifiedOn() {
   }).format(new Date());
 }
 
-async function fetchText(url) {
-  const response = await fetch(url, { headers: REQUEST_HEADERS });
+async function fetchText(url, kind) {
+  if (!isWillhabenUrl(url, kind)) throw new Error(`Invalid Willhaben ${kind} URL.`);
+  const response = await fetch(url, {
+    headers: REQUEST_HEADERS,
+    redirect: 'error',
+    signal: AbortSignal.timeout(10_000)
+  });
   if (!response.ok) {
-    throw new Error(`Request failed for ${url}: ${response.status} ${response.statusText}`);
+    throw new Error(`Willhaben ${kind} request failed (HTTP ${response.status}).`);
   }
 
-  return response.text();
+  return (await readLimited(response, 4 * 1024 * 1024, `Willhaben ${kind}`)).toString('utf8');
 }
 
 async function parseOffer(url, existingOffersByCode) {
-  const html = await fetchText(url);
+  const html = await fetchText(url, 'listing');
   const jsonLd = extractJsonLdObjects(html);
   const product = jsonLd.find((item) => item?.['@type'] === 'Product');
 
@@ -198,9 +207,7 @@ async function parseOffer(url, existingOffersByCode) {
   }
 
   const attributes = extractAttributeMap(html);
-  const canonicalUrl = extractCanonicalHref(html)
-    || absoluteWillhabenUrl(product.url)
-    || url;
+  const canonicalUrl = absoluteWillhabenUrl(extractCanonicalHref(html) || product.url || url);
   const code = product.sku || extractCodeFromUrl(canonicalUrl);
   const existing = existingOffersByCode.get(code) || {};
   const title = cleanText(product.name || extractMetaContent(html, 'og:title'));
@@ -222,7 +229,7 @@ async function parseOffer(url, existingOffersByCode) {
 }
 
 const { content } = await readContent();
-const shopHtml = await fetchText(SHOP_URL);
+const shopHtml = await fetchText(SHOP_URL, 'shop');
 const offerUrls = extractShopOfferUrls(shopHtml);
 
 if (!offerUrls.length) {

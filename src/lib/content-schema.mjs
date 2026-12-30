@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isWillhabenUrl } from './willhaben-links.mjs';
 
 /**
  * The single description of what the content store must contain.
@@ -176,19 +177,21 @@ const geraeteRetterPraemie = z.object({
   })).min(1)
 });
 
+const willhabenUrl = (kind) => z.string().refine((value) => isWillhabenUrl(value, kind), `Invalid Willhaben ${kind} URL.`);
+
 const willhaben = z.object({
   headline: nonEmpty('headline'),
   description: nonEmpty('description'),
   highlights: z.array(nonEmpty('highlight')).min(1),
   verifiedOn: z.string(),
-  url: linkish,
+  url: willhabenUrl('shop'),
   ctaText: nonEmpty('ctaText'),
   contactCtaText: z.string().optional(),
   offers: z.array(z.object({
     title: nonEmpty('title'),
     price: nonEmpty('price'),
-    url: linkish,
-    image: linkish,
+    url: willhabenUrl('listing'),
+    image: willhabenUrl('image'),
     imageAlt: nonEmpty('imageAlt'),
     listedAt: nonEmpty('listedAt'),
     storage: nonEmpty('storage'),
@@ -389,7 +392,7 @@ export const contentSchema = z
     site,
     company,
     hours: z.array(hoursEntry).min(1),
-    social: z.record(z.string(), linkish),
+    social: z.object({ willhaben: willhabenUrl('shop').optional() }).catchall(linkish),
     hero,
     trustBar,
     services,

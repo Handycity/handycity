@@ -7,6 +7,7 @@
  * customer-facing copy: differences are reported, a human decides.
  */
 import crypto from 'node:crypto';
+import { readLimited } from './read-limited.mjs';
 import fs from 'node:fs/promises';
 import { z } from 'zod';
 import { formatEuro } from '../../src/lib/kundenkarte.mjs';
@@ -72,24 +73,6 @@ export class RemoteUnavailableError extends Error {}
 
 export function previewUrl(campaignId) {
   return `${API_BASE}/campaigns/${campaignId}/preview.json`;
-}
-
-async function readLimited(response, maxBytes, label) {
-  const declared = Number(response.headers.get('content-length'));
-  if (declared > maxBytes) {
-    throw new Error(`${label} is ${declared} bytes, over the ${maxBytes}-byte limit`);
-  }
-
-  const chunks = [];
-  let total = 0;
-  for await (const chunk of response.body) {
-    total += chunk.length;
-    if (total > maxBytes) {
-      throw new Error(`${label} exceeded the ${maxBytes}-byte limit`);
-    }
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks);
 }
 
 async function request(url, label) {
