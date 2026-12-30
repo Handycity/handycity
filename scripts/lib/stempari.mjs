@@ -203,6 +203,15 @@ export function parseRules(prose) {
   const rules = { earn: [], thresholds: [], bonuses: {}, unrecognised: [] };
 
   for (const clause of splitClauses(prose)) {
+    // The grammar below can account for only one count and one purchase
+    // amount. Never accept just the first half of a compound rule.
+    const counts = clause.match(/\b\d+\s*Stempeln?\b/gi) ?? [];
+    const amounts = clause.match(/\d+(?:[.,]\d+)?\s*(?:€|EUR(?:o)?\b)/gi) ?? [];
+    if (counts.length > 1 || (counts.length && amounts.length > 1)) {
+      rules.unrecognised.push(clause);
+      continue;
+    }
+
     const amount = clause.match(AMOUNT);
     const stamps = clause.match(STAMPS);
     const threshold = clause.match(THRESHOLD);

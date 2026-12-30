@@ -5,9 +5,25 @@ import { test } from 'node:test';
 import { loadContent } from '../src/lib/content-store.mjs';
 import { formatEuro } from '../src/lib/kundenkarte.mjs';
 import { collectContentErrors } from '../src/lib/content-schema.mjs';
-import { compareWithCard } from '../scripts/lib/stempari.mjs';
+import { compareWithCard, parseRules } from '../scripts/lib/stempari.mjs';
 
 const { facts } = JSON.parse(await fs.readFile('src/data/stempari/campaign.json', 'utf8'));
+
+test('finding 18: combined earning and bonus conditions require review', async () => {
+  const { kundenkarte } = await loadContent();
+  const combined = '1 Stempel je Einkauf ab 25 € und am Wochenende 3 Stempel extra';
+  const card = { ...facts, terms: facts.terms.replace(/^[^,\n]+/, combined) };
+  assert.ok(compareWithCard(kundenkarte, card).errors.some((error) => error.includes(combined)));
+  for (const clause of [
+    combined,
+    'Ab 25 € gibt es 1 Stempel und bei 6 Stempeln ein Geschenk',
+    'Am Geburtstag 1 Stempel und für Freunde 2 Stempel',
+    'Ab 25 € oder über 50 € gibt es 1 Stempel'
+  ]) {
+    assert.deepEqual(parseRules(clause).unrecognised, [clause]);
+  }
+  assert.deepEqual(parseRules('Ab 25,50 € gibt es 1 Stempel.').earn, [{ amount: 25.5, comparison: 'ab', stamps: 1 }]);
+});
 
 for (const key of ['join', 'terms', 'selfService']) {
   test(`finding 17: both checks enforce the destination and campaign for ${key}`, async () => {
