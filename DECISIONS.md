@@ -231,3 +231,17 @@ end; a homepage section instead of a page (decision 9).
 
 **Do not:** add a timed or automatic forward to the signup, show the start
 button twice on one screen, or remove `inert` from the hidden phone bar.
+
+---
+
+## 12. SVG selector security updates (2026-12-30)
+
+Astro's SVG optimizer, `svgo@4.1.0`, requests older selector libraries with
+known CSS injection and denial-of-service issues. Only this SVGO version
+uses the npm overrides for `css-select@7.0.0` and `css-what@8.1.0`. These
+exceed its declared major versions. The lockfile resolves `domutils@4.1.2`
+within the new selector library's supported range.
+
+Remove the overrides when SVGO accepts patched versions directly. Run
+`npm ci --ignore-scripts`, `npm audit`, `node --test tests/svg-selectors.test.mjs`
+and `npm run build` to verify the change.
