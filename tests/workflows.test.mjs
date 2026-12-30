@@ -55,10 +55,14 @@ test('finding 7: main and successful owner runs upload only the validated checko
   assert.match(publish.steps[0].uses, /^actions\/deploy-pages@/);
 });
 
-test('finding 7: any failed check stops the shared build before publication', () => {
-  const checks = ['content:validate', 'workflows:validate', 'check', 'prices:check', 'stempari:check', 'vendor:check', 'build', 'assets:validate'];
+test('finding 7: finding 29: any failed owner, content or browser check stops the shared build', () => {
+  const checks = ['content:validate', 'workflows:validate', 'check', 'prices:check', 'stempari:check', 'vendor:check',
+    'build', 'assets:validate', 'owner:test:updates', 'test:unit', 'test:browser'];
   const command = scripts['ci:site'];
   assert.deepEqual(command?.split(' && '), checks.map((name) => `npm run ${name}`));
+  assert.equal(scripts['owner:test:updates'], 'node scripts/test-owner-updates.mjs');
+  assert.match(scripts['test:unit'], /scripts\/test-owner-isolation\.mjs/);
+  assert.equal(scripts['test:browser'], 'node --test tests/browser.test.mjs');
   // Use only the allowlisted command chain above. No install or deployment.
   for (const fail of [...checks, 'none']) {
     const result = spawnSync('sh', ['-c', `npm() { echo "$2"; test "$2" != "$FAIL"; }\n${command}`], {

@@ -3,21 +3,23 @@ import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
 import { preview } from 'astro';
 import { loadContentSync } from '../src/lib/content-store.mjs';
+import { absoluteDate } from '../src/lib/saved-dates.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const port = 45127;
-const origin = `http://127.0.0.1:${port}`;
+let origin;
 let browser;
 let server;
 
 before(async () => {
   server = await preview({
     outDir: process.env.TEST_DIST || './dist',
-    server: { host: '127.0.0.1', port },
+    server: { host: '127.0.0.1', port: 0 },
     vite: { preview: { strictPort: true } },
     logLevel: 'error'
   });
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  origin = `http://127.0.0.1:${server.port}`;
+  const executablePath = process.env.CHROME_PATH;
+  browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
 });
 
 after(async () => {
@@ -251,7 +253,9 @@ test('finding 26: marketplace preview refers visitors to Willhaben for availabil
   assert.equal(await offers.locator('article').count(), willhaben.offers.length);
   assert.doesNotMatch(copy, /Live-Sync|aktuelle Anzeigen|live synchronisiert/i);
   assert.match(copy, /Verfügbarkeit.*auf Willhaben prüfen/);
-  if (willhaben.verifiedOn) assert.ok(copy.includes('Zuletzt geprüft am ' + willhaben.verifiedOn));
+  const date = absoluteDate(willhaben.verifiedOn);
+  if (date) assert.ok(copy.includes('Zuletzt geprüft am ' + date));
+  else assert.ok(!copy.includes('Zuletzt geprüft am'));
 });
 
 for (const width of [320, 390, 1280]) {
@@ -260,7 +264,7 @@ for (const width of [320, 390, 1280]) {
     const prices = JSON.parse(await page.locator('#repair-price-data').textContent());
     const sample = prices.find((row) => row.device === 'iPhone 11 Pro Max' && row.repair === 'Klingeltonlautsprecher') ?? prices[0];
     const calculator = await chooseDevice(page, sample.brand, sample.device);
-    const button = calculator.getByRole('button').filter({ hasText: sample.repair }).first();
+    const button = calculator.getByRole('button').filter({ has: page.getByText(sample.repair, { exact: true }) });
     assert.ok((await button.innerText()).includes(sample.price));
     const overflow = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -278,13 +282,20 @@ for (const width of [320, 390, 1280]) {
       return [...new Set(failures)];
     });
     assert.deepEqual(overflow, []);
+    await button.click();
+    const confirmation = calculator.getByRole('group', { name: /Fertig ausgewählt/i });
+    assert.ok((await confirmation.textContent()).includes(sample.repair));
+    await confirmation.getByRole('link', { name: /Kontakt aufnehmen/ }).click();
+    assert.equal(new URL(page.url()).hash, '#kontakt');
   });
 }
 
 for (const [at, issuing] of [['2026-12-31T22:59:59Z', true], ['2026-12-31T23:00:00Z', false]]) {
   test(`finding 3: phone exclusion and tablet voucher guidance at ${at}`, async (t) => {
     const page = await localPage(t, { at });
-    const calculator = await chooseDevice(page, 'Apple', 'iPhone 15');
+    const prices = JSON.parse(await page.locator('#repair-price-data').textContent());
+    const phone = prices.find((row) => row.device === 'iPhone 15') ?? prices[0];
+    const calculator = await chooseDevice(page, phone.brand, phone.device);
     assert.doesNotMatch(await calculator.innerText(), /50\s*%|Geräte-Retter-Prämie/);
     for (const id of ['#geraete-retter-praemie', '#faq']) {
       const copy = await page.locator(id).textContent();

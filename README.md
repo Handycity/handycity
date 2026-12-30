@@ -66,10 +66,16 @@ npm run prices:check        # Preis-Import in den Content-Store uebernommen?
 npm run stempari:check      # Kundenkarte: Seite und Live-Karte bei Stempari gleich?
 npm run build
 npm run assets:validate     # laeuft nach dem Build gegen die echten Referenzen
+npm run owner:test:updates  # Owner-Änderungen in einer temporären Kopie
+npm run test:unit           # enthält auch Prüfungen der gebauten Seiten
+npm run test:browser        # Kundenwege im lokalen Chrome
 ```
 
-Dieselben Schritte laufen in `.github/workflows/validate-site.yml` bei jedem
-Push und Pull Request.
+`npm run ci:site` führt diese Prüfungen bei Pull Requests und vor jedem Pages-Deployment aus.
+Für einen lokalen Durchlauf ohne externe Dienste verwenden Sie `STEMPARI_OFFLINE=1 npm run ci:site`.
+Die Browsertests starten ihre eigene Vorschau auf der Loopback-Adresse und blockieren externe Anfragen.
+Sie nutzen das installierte Google Chrome. Bei einem abweichenden Installationsort kann `CHROME_PATH`
+auf die ausführbare Datei zeigen.
 
 ## Owner Quick Start
 

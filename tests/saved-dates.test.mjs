@@ -22,13 +22,15 @@ test('finding 26: review refresh uses the Vienna calendar date and omits unavail
   assert.deepEqual((await read()).reviews.items.map((item) => item.date), ['15.01.2025', undefined, undefined]);
 });
 
-test('finding 26: rendered snapshots keep absolute dates and omit relative ages or unknown checks', async (t) => {
-  const html = await buildFixture(t, ({ reviews, willhaben }) => {
-    reviews.items = ['vor einem Monat', '3 weeks ago', '14.02.2025'].map((date) =>
-      ({ name: 'Test', text: 'Test', rating: 4, date }));
-    willhaben.verifiedOn = '';
-    willhaben.offers = [{ ...listing(1234567890), listedAt: 'gestern' }];
+for (const verifiedOn of ['', 'gestern']) {
+  test(`finding 26: rendered snapshots omit relative ages and unknown check "${verifiedOn}"`, async (t) => {
+    const html = await buildFixture(t, ({ reviews, willhaben }) => {
+      reviews.items = ['vor einem Monat', '3 weeks ago', '14.02.2025'].map((date) =>
+        ({ name: 'Test', text: 'Test', rating: 4, date }));
+      willhaben.verifiedOn = verifiedOn;
+      willhaben.offers = [{ ...listing(1234567890), listedAt: 'gestern' }];
+    });
+    assert.ok(html.includes('14.02.2025'));
+    assert.ok(!/vor einem Monat|3 weeks ago|Anzeige vom gestern|Zuletzt geprüft am|Live-Sync|regelmaessig synchronisiert/i.test(html));
   });
-  assert.ok(html.includes('14.02.2025'));
-  assert.ok(!/vor einem Monat|3 weeks ago|Anzeige vom gestern|Zuletzt geprüft am|Live-Sync|regelmaessig synchronisiert/i.test(html));
-});
+}
