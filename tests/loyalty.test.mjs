@@ -16,6 +16,10 @@ test('finding 18: combined earning and bonus conditions require review', async (
   assert.ok(compareWithCard(kundenkarte, card).errors.some((error) => error.includes(combined)));
   for (const clause of [
     combined,
+    '1 Stempel je Einkauf ab 25 € und am Wochenende 3 Extra-Stempel',
+    '1 Stempel je Einkauf ab 25 € und am Wochenende 3 Bonusstempel',
+    '1 Stempel je Einkauf ab 25 € und am Wochenende 3 weitere Stempel',
+    '1 Stempel je Einkauf ab 25,50 € und am Wochenende 3',
     'Ab 25 € gibt es 1 Stempel und bei 6 Stempeln ein Geschenk',
     'Am Geburtstag 1 Stempel und für Freunde 2 Stempel',
     'Ab 25 € oder über 50 € gibt es 1 Stempel'
