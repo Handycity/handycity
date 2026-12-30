@@ -1,104 +1,28 @@
 import { failOnValidationErrors, readContent, writeContent } from './lib/content-admin.mjs';
-import { reviewDate } from '../src/lib/saved-dates.mjs';
+import { fetchGoogleReviews } from '../src/lib/google-places-reviews.ts';
 
-const MAX_ITEMS = Number.parseInt(process.env.GOOGLE_REVIEWS_MAX_ITEMS || '6', 10);
-const DEFAULT_QUERY = 'Handycity, Kardinalplatz 6, 9020 Klagenfurt am Wörthersee';
+const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+if (!apiKey) throw new Error('GOOGLE_PLACES_API_KEY is required to refresh the saved reviews.');
+const maxItems = Number(process.env.GOOGLE_REVIEWS_MAX_ITEMS || '6');
+if (!Number.isSafeInteger(maxItems) || maxItems < 1) throw new Error('Set a positive number of reviews.');
 
-function exitWithError(message) {
-  console.error(message);
-  process.exit(1);
-}
-
-function clampRating(rating) {
-  if (!Number.isFinite(rating)) return 5;
-  return Math.max(1, Math.min(5, Math.round(rating)));
-}
-
-function sanitizeText(text) {
-  if (!text) return '';
-  return text.replace(/\s+/g, ' ').trim();
-}
-
-async function resolvePlaceId({ apiKey, placeId, query, language }) {
-  if (placeId) return placeId;
-
-  const endpoint = new URL('https://maps.googleapis.com/maps/api/place/findplacefromtext/json');
-  endpoint.searchParams.set('key', apiKey);
-  endpoint.searchParams.set('input', query);
-  endpoint.searchParams.set('inputtype', 'textquery');
-  endpoint.searchParams.set('fields', 'place_id');
-  endpoint.searchParams.set('language', language);
-
-  const response = await fetch(endpoint, { headers: { Accept: 'application/json' } });
-  if (!response.ok) {
-    exitWithError(`Google Find Place failed (${response.status}).`);
-  }
-
-  const payload = await response.json();
-  if (payload.status !== 'OK' || !payload.candidates?.length) {
-    exitWithError(payload.error_message || `Google Find Place status: ${payload.status}`);
-  }
-
-  return payload.candidates[0].place_id;
-}
-
-async function main() {
-  const apiKey = process.env.GOOGLE_PLACES_API_KEY;
-  const language = process.env.GOOGLE_LANGUAGE || 'de';
-  const placeId = process.env.GOOGLE_PLACE_ID || '';
-  const query = process.env.GOOGLE_PLACE_QUERY || DEFAULT_QUERY;
-
-  if (!apiKey) {
-    exitWithError('GOOGLE_PLACES_API_KEY is missing. Set it for this one-time backup fetch.');
-  }
-
-  const resolvedPlaceId = await resolvePlaceId({ apiKey, placeId, query, language });
-
-  const detailsEndpoint = new URL('https://maps.googleapis.com/maps/api/place/details/json');
-  detailsEndpoint.searchParams.set('key', apiKey);
-  detailsEndpoint.searchParams.set('place_id', resolvedPlaceId);
-  detailsEndpoint.searchParams.set('language', language);
-  detailsEndpoint.searchParams.set('reviews_sort', 'newest');
-  detailsEndpoint.searchParams.set('fields', 'url,rating,user_ratings_total,reviews');
-
-  const detailsResponse = await fetch(detailsEndpoint, { headers: { Accept: 'application/json' } });
-  if (!detailsResponse.ok) {
-    exitWithError(`Google Place Details failed (${detailsResponse.status}).`);
-  }
-
-  const details = await detailsResponse.json();
-  if (details.status !== 'OK' || !details.result) {
-    exitWithError(details.error_message || `Google Place Details status: ${details.status}`);
-  }
-
-  const sourceReviews = Array.isArray(details.result.reviews) ? details.result.reviews : [];
-  const items = sourceReviews
-    .slice(0, MAX_ITEMS)
-    .map((review, index) => ({
-      name: review.author_name?.trim() || `Google Nutzer ${index + 1}`,
-      text: sanitizeText(review.text),
-      rating: clampRating(review.rating),
-      date: reviewDate(review.time)
-    }))
-    .filter((item) => item.text.length > 0);
-
-  const { content } = await readContent();
-  content.reviews = {
-    ...content.reviews,
-    headline: content.reviews?.headline || 'Das sagen unsere Kunden',
-    googleUrl: details.result.url || 'https://www.google.com/maps/place/Handycity+Klagenfurt/',
-    averageRating: Number(details.result.rating || 0),
-    totalReviews: Number(details.result.user_ratings_total || 0),
-    items
-  };
-
-  failOnValidationErrors(content);
-  await writeContent(content);
-  console.log(
-    `Saved Google backup reviews: ${items.length} items, rating ${Number(details.result.rating || 0)}, total ${Number(details.result.user_ratings_total || 0)}`
-  );
-}
-
-main().catch((error) => {
-  exitWithError(`Backup sync failed: ${error instanceof Error ? error.message : String(error)}`);
+const { content } = await readContent();
+const { name, address, geo } = content.company;
+const reviews = await fetchGoogleReviews({
+  apiKey,
+  placeId: process.env.GOOGLE_PLACE_ID,
+  placeQuery: process.env.GOOGLE_PLACE_QUERY || `${name}, ${address.street}, ${address.zip} ${address.city}`,
+  latitude: geo.lat,
+  longitude: geo.lng,
+  language: process.env.GOOGLE_LANGUAGE || 'de',
+  maxItems
+}).catch(() => {
+  // Network errors and provider messages can repeat a URL containing the key.
+  throw new Error('Google review refresh failed. Check access and the configured location.');
 });
+if (!reviews) throw new Error('Google location lookup failed. Check the configured location.');
+
+content.reviews = { ...content.reviews, ...reviews };
+failOnValidationErrors(content);
+await writeContent(content);
+console.log(`Saved Google backup reviews: ${reviews.items.length} items, rating ${reviews.averageRating}, total ${reviews.totalReviews}`);

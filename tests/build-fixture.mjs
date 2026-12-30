@@ -5,12 +5,12 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { readContent, serializeContent } from '../scripts/lib/content-admin.mjs';
 
-export async function buildFixture(t, edit) {
-  const out = await buildFixtureDir(t, edit);
+export async function buildFixture(t, edit, preload) {
+  const out = await buildFixtureDir(t, edit, preload);
   return fs.readFile(path.join(out, 'index.html'), 'utf8');
 }
 
-export async function buildFixtureDir(t, edit) {
+export async function buildFixtureDir(t, edit, preload) {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'handycity-site-'));
   t.after(() => fs.rm(tmp, { recursive: true, force: true }));
   const { content } = await readContent('src/data/content');
@@ -21,7 +21,8 @@ export async function buildFixtureDir(t, edit) {
     await fs.writeFile(path.join(source, fileName), body);
   }
   const out = path.join(tmp, 'dist');
-  await promisify(execFile)(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', out], {
+  const options = preload ? ['--import', preload] : [];
+  await promisify(execFile)(process.execPath, [...options, 'node_modules/astro/bin/astro.mjs', 'build', '--outDir', out], {
     env: { ...process.env, CONTENT_PATH: source, ASTRO_TELEMETRY_DISABLED: '1', GOOGLE_PLACES_API_KEY: '', GOOGLE_PLACE_ID: '' }
   });
   return out;

@@ -562,6 +562,7 @@ Workflow:
 Damit aenderbar:
 
 - Google-Bewertungen als Backup in `src/data/content/reviews.yaml` aktualisieren
+- Die Website verwendet ausschließlich die gespeicherten Bewertungen. Nur der Abruf benötigt den API-Schlüssel.
 - Durchschnittsbewertung und Gesamtanzahl uebernehmen
 - Trigger-basiert: manuell ueber `Run workflow` oder regelmaessig per Zeitplan
 

@@ -9,6 +9,23 @@ const deploy = await workflow('deploy');
 const validate = await workflow('validate-site');
 const { scripts } = JSON.parse(await fs.readFile('package.json', 'utf8'));
 
+test('finding 28: only the release job can issue Pages credentials', () => {
+  assert.deepEqual(deploy.permissions, { contents: 'read' });
+  assert.deepEqual(deploy.jobs.build.permissions ?? deploy.permissions, { contents: 'read' });
+  assert.deepEqual(deploy.jobs.deploy.permissions, { pages: 'write', 'id-token': 'write' });
+});
+
+test('finding 28: only the Google refresh command sees its key', async () => {
+  const refresh = await workflow('owner-sync-google-reviews');
+  const job = refresh.jobs.sync;
+  assert.equal(refresh.env?.GOOGLE_PLACES_API_KEY, undefined);
+  assert.equal(job.env?.GOOGLE_PLACES_API_KEY, undefined);
+  const privileged = job.steps.filter((step) => step.env?.GOOGLE_PLACES_API_KEY);
+  assert.equal(privileged.length, 1);
+  assert.equal(privileged[0].run.trim(), 'node scripts/save-google-reviews-backup.mjs');
+  assert.ok(job.steps.slice(job.steps.indexOf(privileged[0]) + 1).some((step) => step.run?.includes('npm run build')));
+});
+
 test('finding 7: skipped dispatches and failed owner runs cannot cancel a Pages release', () => {
   const eligible = "github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')";
   assert.equal(deploy.jobs.build.if, eligible);

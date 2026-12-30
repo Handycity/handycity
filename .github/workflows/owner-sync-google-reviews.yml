@@ -47,20 +47,17 @@ jobs:
 
       - run: npm ci
 
-      - id: sync
+      - name: Refresh the saved reviews
         env:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
           GOOGLE_PLACE_ID: ${{ github.event.inputs.place_id }}
           GOOGLE_PLACE_QUERY: ${{ github.event.inputs.place_query }}
           GOOGLE_LANGUAGE: ${{ github.event.inputs.language }}
           GOOGLE_REVIEWS_MAX_ITEMS: ${{ github.event.inputs.max_items }}
-        run: |
-          if [ -z "${GOOGLE_PLACES_API_KEY}" ]; then
-            echo "GOOGLE_PLACES_API_KEY is missing. Add it to repository secrets."
-            exit 1
-          fi
+        run: node scripts/save-google-reviews-backup.mjs
 
-          npm run owner:sync:google
+      - id: sync
+        run: |
           npm run content:validate
           ASTRO_TELEMETRY_DISABLED=1 PUBLIC_SITE_BASE=/ npm run build
           npm run assets:validate
