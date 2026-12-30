@@ -138,7 +138,7 @@ const reviews = z.object({
     name: nonEmpty('name'),
     text: nonEmpty('text'),
     rating: z.number().min(1).max(5),
-    date: nonEmpty('date')
+    date: nonEmpty('date').optional()
   }))
 });
 

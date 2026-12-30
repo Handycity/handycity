@@ -243,6 +243,17 @@ test('finding 25: one rated review is accessible and focus or manual pause stops
   assert.equal(await current(), (selected + 1) % items.length);
 });
 
+test('finding 26: marketplace preview refers visitors to Willhaben for availability', async (t) => {
+  const page = await localPage(t, { viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
+  const offers = page.locator('#handy-kaufen');
+  const copy = await offers.textContent();
+  const { willhaben } = loadContentSync();
+  assert.equal(await offers.locator('article').count(), willhaben.offers.length);
+  assert.doesNotMatch(copy, /Live-Sync|aktuelle Anzeigen|live synchronisiert/i);
+  assert.match(copy, /Verfügbarkeit.*auf Willhaben prüfen/);
+  if (willhaben.verifiedOn) assert.ok(copy.includes('Zuletzt geprüft am ' + willhaben.verifiedOn));
+});
+
 for (const width of [320, 390, 1280]) {
   test(`finding 4: repair and offer prices and delivery text fit at ${width}px`, async (t) => {
     const page = await localPage(t, { viewport: { width, height: 800 }, reducedMotion: 'reduce' });

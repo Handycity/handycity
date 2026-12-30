@@ -1,10 +1,11 @@
 ---
 import { embeddedJson } from '../lib/embedded-json.mjs';
+import { absoluteDate } from '../lib/saved-dates.mjs';
 interface Review {
   name: string;
   text: string;
   rating: number;
-  date: string;
+  date?: string;
 }
 
 interface Props {
@@ -23,7 +24,7 @@ const totalReviews = Number(reviews.totalReviews || 0);
 const reviewItems = Array.isArray(reviews.items) ? reviews.items.filter((item) => item?.text) : [];
 const hasAggregateRating = averageRating > 0 && totalReviews > 0;
 const hasReviewItems = reviewItems.length > 0;
-const reviewItemsJson = embeddedJson(reviewItems);
+const reviewItemsJson = embeddedJson(reviewItems.map((item) => ({ ...item, date: absoluteDate(item.date) })));
 const carouselState = `{
   reviews: ${reviewItemsJson},
   activeIndex: 0,
@@ -173,7 +174,7 @@ const carouselState = `{
 
                     <div class="mt-5">
                       <p class="text-base font-semibold text-slate-900" x-text="review.name"></p>
-                      <p class="mt-1 text-sm text-slate-500" x-text="review.date"></p>
+                      <p class="mt-1 text-sm text-slate-500" x-show="review.date" x-text="review.date"></p>
                     </div>
                   </div>
 

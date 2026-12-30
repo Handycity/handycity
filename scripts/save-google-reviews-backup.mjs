@@ -1,4 +1,5 @@
 import { failOnValidationErrors, readContent, writeContent } from './lib/content-admin.mjs';
+import { reviewDate } from '../src/lib/saved-dates.mjs';
 
 const MAX_ITEMS = Number.parseInt(process.env.GOOGLE_REVIEWS_MAX_ITEMS || '6', 10);
 const DEFAULT_QUERY = 'Handycity, Kardinalplatz 6, 9020 Klagenfurt am Wörthersee';
@@ -16,13 +17,6 @@ function clampRating(rating) {
 function sanitizeText(text) {
   if (!text) return '';
   return text.replace(/\s+/g, ' ').trim();
-}
-
-function formatDate(unixSeconds, relative, language) {
-  if (relative && relative.trim()) return relative.trim();
-  if (!Number.isFinite(unixSeconds)) return '';
-  const locale = language === 'de' ? 'de-AT' : 'en-US';
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(unixSeconds * 1000));
 }
 
 async function resolvePlaceId({ apiKey, placeId, query, language }) {
@@ -84,7 +78,7 @@ async function main() {
       name: review.author_name?.trim() || `Google Nutzer ${index + 1}`,
       text: sanitizeText(review.text),
       rating: clampRating(review.rating),
-      date: formatDate(review.time, review.relative_time_description, language)
+      date: reviewDate(review.time)
     }))
     .filter((item) => item.text.length > 0);
 

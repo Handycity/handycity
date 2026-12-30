@@ -1,9 +1,10 @@
+import { reviewDate } from './saved-dates.mjs';
+
 interface GooglePlacesReview {
   author_name?: string;
   rating?: number;
   text?: string;
   time?: number;
-  relative_time_description?: string;
 }
 
 interface GooglePlacesDetailsResponse {
@@ -21,7 +22,7 @@ export interface ReviewItem {
   name: string;
   text: string;
   rating: number;
-  date: string;
+  date?: string;
 }
 
 export interface LiveReviewsData {
@@ -47,13 +48,6 @@ const GOOGLE_FIND_PLACE_ENDPOINT = 'https://maps.googleapis.com/maps/api/place/f
 function clampRating(rating?: number): number {
   if (!Number.isFinite(rating)) return 5;
   return Math.max(1, Math.min(5, Math.round(rating as number)));
-}
-
-function formatReviewDate(unixSeconds?: number, locale = 'de-AT'): string {
-  if (!Number.isFinite(unixSeconds)) return '';
-  return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(
-    new Date((unixSeconds as number) * 1000)
-  );
 }
 
 function normalizeText(text?: string): string {
@@ -149,7 +143,6 @@ export async function fetchGoogleReviews({
   }
 
   const reviews = Array.isArray(payload.result.reviews) ? payload.result.reviews : [];
-  const locale = language === 'de' ? 'de-AT' : 'en-US';
 
   const items = reviews
     .slice(0, maxItems)
@@ -159,7 +152,7 @@ export async function fetchGoogleReviews({
         name: review.author_name?.trim() || `Google Nutzer ${index + 1}`,
         text,
         rating: clampRating(review.rating),
-        date: review.relative_time_description?.trim() || formatReviewDate(review.time, locale)
+        date: reviewDate(review.time)
       };
     })
     .filter((review) => review.text.length > 0);
