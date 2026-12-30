@@ -1,0 +1,23 @@
+import { execFile } from 'node:child_process';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import { readContent, serializeContent } from '../scripts/lib/content-admin.mjs';
+
+export async function buildFixture(t, edit) {
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'handycity-site-'));
+  t.after(() => fs.rm(tmp, { recursive: true, force: true }));
+  const { content } = await readContent('src/data/content');
+  edit(content);
+  const source = path.join(tmp, 'content');
+  await fs.mkdir(source);
+  for (const { fileName, body } of serializeContent(content)) {
+    await fs.writeFile(path.join(source, fileName), body);
+  }
+  const out = path.join(tmp, 'dist');
+  await promisify(execFile)(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', out], {
+    env: { ...process.env, CONTENT_PATH: source, ASTRO_TELEMETRY_DISABLED: '1', GOOGLE_PLACES_API_KEY: '', GOOGLE_PLACE_ID: '' }
+  });
+  return fs.readFile(path.join(out, 'index.html'), 'utf8');
+}

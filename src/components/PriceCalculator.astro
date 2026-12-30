@@ -1,6 +1,7 @@
 ---
 import { buildBrandLogoMap, BRAND_EMOJI, FALLBACK_BRAND_EMOJI, BRAND_LOGO_SIZE } from '../lib/brands.mjs';
 import { calculatorPrices } from '../lib/calculator-prices.mjs';
+import { embeddedJson } from '../lib/embedded-json.mjs';
 
 interface RepairPrice {
   brand: string;
@@ -51,7 +52,7 @@ const progressSteps = [
       x-ref="calculatorRoot"
       class="relative bg-white border-2 border-slate-100 rounded-3xl p-6 md:p-10 shadow-lg shadow-slate-200/50 overflow-hidden"
     >
-      <script id={priceDataId} type="application/json" set:html={JSON.stringify(prices)}></script>
+      <script is:inline id={priceDataId} type="application/json" set:html={embeddedJson(prices)}></script>
       <div class="absolute -top-12 -right-12 w-32 h-32 bg-brand/5 rounded-full blur-2xl" aria-hidden="true"></div>
       <div class="absolute -bottom-8 -left-8 w-24 h-24 bg-green/5 rounded-full blur-2xl" aria-hidden="true"></div>
 
@@ -272,7 +273,7 @@ const progressSteps = [
   </div>
 </section>
 
-<script define:vars={{ brandLogoMap, brandEmojiMap, fallbackBrandEmoji }}>
+<script is:inline define:vars={{ brandLogoMap, brandEmojiMap, fallbackBrandEmoji }}>
   const repairEmojiMap = {
     'Display': '🖥️', 'Akku': '🔋', 'Kamera': '📸',
     'Ladebuchse': '🔌', 'Lautsprecher': '🔊', 'Backcover': '🛡️',

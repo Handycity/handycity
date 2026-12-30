@@ -3,6 +3,7 @@ import '../styles/global.css';
 import { loadContentSync } from '../lib/content-store.mjs';
 import type { Content, FaqItem } from '../lib/content-types';
 import { summarizeRules } from '../lib/kundenkarte.mjs';
+import { embeddedJson } from '../lib/embedded-json.mjs';
 
 interface Props {
   title?: string;
@@ -139,8 +140,8 @@ const schemaFAQ = {
   <meta name="twitter:image" content={socialImageUrl} />
 
   <!-- Schema.org -->
-  <script type="application/ld+json" set:html={JSON.stringify(schemaLocalBusiness)} />
-  {faqItems.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(schemaFAQ)} />}
+  <script is:inline type="application/ld+json" set:html={embeddedJson(schemaLocalBusiness)} />
+  {faqItems.length > 0 && <script is:inline type="application/ld+json" set:html={embeddedJson(schemaFAQ)} />}
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />

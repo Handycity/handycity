@@ -1,4 +1,5 @@
 ---
+import { embeddedJson } from '../lib/embedded-json.mjs';
 interface Review {
   name: string;
   text: string;
@@ -22,7 +23,7 @@ const totalReviews = Number(reviews.totalReviews || 0);
 const reviewItems = Array.isArray(reviews.items) ? reviews.items.filter((item) => item?.text) : [];
 const hasAggregateRating = averageRating > 0 && totalReviews > 0;
 const hasReviewItems = reviewItems.length > 0;
-const reviewItemsJson = JSON.stringify(reviewItems).replace(/</g, '\\u003c');
+const reviewItemsJson = embeddedJson(reviewItems);
 const carouselState = `{
   reviews: ${reviewItemsJson},
   activeIndex: 0,
