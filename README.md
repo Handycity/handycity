@@ -113,6 +113,8 @@ source — the page does not merge it at render time.
 Existing owner quotes, including `Preis auf Anfrage`, take priority over imports.
 Both owner editors record removed price keys in `calculator.excludedPrices`.
 Adding the same row back in an owner editor clears its exclusion.
+When editing YAML directly, also copy the removed row's `brand`, `device` and
+`repair` into `calculator.excludedPrices` to keep it out of future imports.
 
 > **The scheduled run is currently suspended** and the provenance of this
 > dataset is an open question. See `docs/CODE_REVIEW.md` section 2.1 before

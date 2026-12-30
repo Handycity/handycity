@@ -1,5 +1,5 @@
-import { failOnValidationErrors, normalizeLookupKey, readContent, sortCalculatorPrices, writeContent } from './lib/content-admin.mjs';
-import { trackPriceRemovals } from './lib/normalize-prices.mjs';
+import { failOnValidationErrors, prepareOwnerPrices, readContent, writeContent } from './lib/content-admin.mjs';
+import { entryKey } from './lib/normalize-prices.mjs';
 
 const action = (process.env.ACTION || 'upsert').trim().toLowerCase();
 const brand = (process.env.BRAND || '').trim();
@@ -20,9 +20,9 @@ if (!['upsert', 'remove'].includes(action)) {
 }
 
 const { content } = await readContent();
-const entryKey = normalizeLookupKey(brand, device, repair);
+const target = entryKey({ brand, device, repair });
 const prices = Array.isArray(content.calculator.prices) ? [...content.calculator.prices] : [];
-const index = prices.findIndex((item) => normalizeLookupKey(item.brand, item.device, item.repair) === entryKey);
+const index = prices.findIndex((item) => entryKey(item) === target);
 
 if (action === 'remove') {
   if (index === -1) {
@@ -39,8 +39,8 @@ if (action === 'remove') {
 }
 
 const before = content.calculator.prices;
-content.calculator.prices = sortCalculatorPrices(prices);
-trackPriceRemovals(content.calculator, before);
+content.calculator.prices = prices;
+prepareOwnerPrices(content, before);
 failOnValidationErrors(content);
 await writeContent(content);
 console.log(`${action === 'remove' ? 'Removed' : 'Upserted'} calculator price entry.`);

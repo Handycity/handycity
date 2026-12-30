@@ -1,5 +1,4 @@
-import { failOnValidationErrors, readContent, writeContent } from './lib/content-admin.mjs';
-import { trackPriceRemovals } from './lib/normalize-prices.mjs';
+import { failOnValidationErrors, prepareOwnerPrices, readContent, writeContent } from './lib/content-admin.mjs';
 
 const ACTION = (process.env.ACTION || '').trim().toLowerCase();
 const TARGET_PATH = (process.env.TARGET_PATH || '').trim();
@@ -162,6 +161,9 @@ if (ACTION === 'set') {
     throw new Error('VALUE_JSON is required for ACTION=set.');
   }
   setAtPath(content, pathParts, value);
+  if (/^calculator\.prices\.\d+\.price$/.test(pathParts.join('.'))) {
+    delete content.calculator.prices[pathParts[2]].pendingReview;
+  }
 }
 
 if (ACTION === 'remove') {
@@ -190,6 +192,9 @@ if (ACTION === 'list_upsert') {
     list.push(item);
   } else {
     list[index] = { ...list[index], ...item };
+    if (list === content.calculator.prices && Object.hasOwn(item, 'price') && !Object.hasOwn(item, 'pendingReview')) {
+      delete list[index].pendingReview;
+    }
   }
 }
 
@@ -208,7 +213,7 @@ if (ACTION === 'list_remove') {
   if (index !== -1) list.splice(index, 1);
 }
 
+if (before) prepareOwnerPrices(content, before);
 failOnValidationErrors(content);
-if (before) trackPriceRemovals(content.calculator, before);
 await writeContent(content);
 console.log(`Applied ACTION=${ACTION} on TARGET_PATH=${TARGET_PATH}.`);
