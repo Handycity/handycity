@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { readLimited } from './read-limited.mjs';
 import fs from 'node:fs/promises';
 import { z } from 'zod';
-import { formatEuro } from '../../src/lib/kundenkarte.mjs';
+import { formatEuro, stempariLinks } from '../../src/lib/kundenkarte.mjs';
 
 export const API_BASE = 'https://api.stempari.at/api/v1';
 export const SNAPSHOT_PATH = 'src/data/stempari/campaign.json';
@@ -300,6 +300,11 @@ export function compareWithCard(kundenkarte, facts, { brandColor } = {}) {
     }
   }
 
+  for (const [key, destination] of Object.entries(stempariLinks(facts.campaignId))) {
+    if (kundenkarte.links[key] !== destination) {
+      errors.push(`Link „${key}“ führt nicht zur vorgesehenen Seite dieser Stempari-Kampagne.`);
+    }
+  }
   if (facts.termsUrl && facts.termsUrl !== kundenkarte.links.terms) {
     errors.push(`Link zu den Bedingungen: Seite verlinkt ${kundenkarte.links.terms}, Karte nennt ${facts.termsUrl}.`);
   }

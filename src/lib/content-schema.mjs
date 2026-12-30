@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isWillhabenUrl } from './willhaben-links.mjs';
+import { stempariLinks } from './kundenkarte.mjs';
 
 /**
  * The single description of what the content store must contain.
@@ -364,15 +365,13 @@ function checkKundenkarte(content, ctx) {
     seenBonus.add(rule.type);
   }
 
-  // Every provider link must point at the same campaign. A join link copied
-  // from another campaign would sign customers up for a card whose rules this
-  // page does not describe.
+  const expected = card.provider.name.toLowerCase() === 'stempari' ? stempariLinks(card.provider.campaignId) : null;
   for (const [key, url] of Object.entries(card.links)) {
-    if (!url.includes(card.provider.campaignId)) {
+    if (expected ? url !== expected[key] : !url.includes(card.provider.campaignId)) {
       ctx.addIssue({
         code: 'custom',
         path: ['kundenkarte', 'links', key],
-        message: `does not contain the campaign id ${card.provider.campaignId}`
+        message: `must point to the ${key} page for the configured campaign`
       });
     }
   }

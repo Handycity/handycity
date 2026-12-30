@@ -6,6 +6,16 @@
  * In .mjs so the Node scripts can import it as the content schema is imported.
  */
 
+/** Each Stempari action has a single published destination for a campaign. */
+export function stempariLinks(campaignId) {
+  const origin = 'https://karte.stempari.at';
+  return {
+    join: `${origin}/join/${campaignId}`,
+    terms: `${origin}/bedingungen/${campaignId}`,
+    selfService: `${origin}/meine-karten?k=${campaignId}`
+  };
+}
+
 /**
  * Written the way the provider's terms write it ("ab 25 €"), not the site's
  * usual "€130": a customer comparing page and card should see the same string.
