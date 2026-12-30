@@ -17,7 +17,7 @@ on:
       - Owner Update Kundenkarte
       - Sync Willhaben Offers
       - Sync Google Reviews Backup
-      - Sync Phone-Expert Data
+      - Refresh Repair Prices
     types:
       - completed
 

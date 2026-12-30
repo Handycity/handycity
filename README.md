@@ -1,6 +1,8 @@
 # Handycity.at — Website
 
-Moderne, statische Website für Handycity Klagenfurt. Gebaut mit Astro + Tailwind CSS.
+Auf der Website von Handycity Klagenfurt finden Kunden den Preisrechner,
+Angebote, die Kundenkarte und den Kontakt zum Geschäft.
+Der [Betreiberleitfaden](OWNER_GUIDE.md) erklärt, wie Sie die Inhalte ändern.
 
 ## Setup
 
@@ -26,8 +28,7 @@ node -v  # v24.x
 src/
 ├── components/          # Astro-Komponenten (Header, Hero, Services, etc.)
 ├── data/
-│   ├── content/         # ← ALLE editierbaren Inhalte (eine YAML je Bereich)
-│   └── phone-expert/    # importierte Preisdaten (siehe docs/CODE_REVIEW.md)
+│   └── content/         # editierbare Inhalte (eine YAML je Bereich)
 ├── layouts/             # Layout.astro (SEO + Schema.org), LegalLayout.astro
 ├── lib/
 │   ├── content-store.mjs    # liest + schreibt den Content-Store
@@ -109,40 +110,39 @@ npm run owner:test:updates
 
 Jeder Testlauf arbeitet mit einer eigenen temporaeren Kopie der Inhalte und entfernt sie danach. Das Original bleibt unveraendert.
 
-## Phone-Expert Sync (automated)
+## Reparaturpreise pflegen
 
-This repository includes a sync that ingests price data from phone-experts into
-`src/data/phone-expert/prices.json`. `npm run prices:normalize` then folds that
-file into `calculator.prices`, so the content store stays the single validated
-source — the page does not merge it at render time.
+**Einzelnen Preis ändern.** Wählen Sie unter **Actions → Owner Update Price Entry**
+die Aktion `upsert`. Geben Sie Marke, Modell, Reparatur und Preis ein, etwa
+`ab €69` oder `Preis auf Anfrage`. Die geprüften Angaben werden in
+`src/data/content/calculator.yaml` gespeichert.
 
-Existing owner quotes, including `Preis auf Anfrage`, take priority over imports.
-Both owner editors record removed price keys in `calculator.excludedPrices`.
-Adding the same row back in an owner editor clears its exclusion.
-When editing YAML directly, also copy the removed row's `brand`, `device` and
-`repair` into `calculator.excludedPrices` to keep it out of future imports.
+**Preisliste manuell ergänzen.** Der Zeitplan ist deaktiviert. Die Nutzungsrechte
+am hinterlegten Datensatz sind noch offen. Hinweise zur Herkunft und den offenen
+Fragen stehen in [Abschnitt 2.1 der technischen Prüfung](docs/CODE_REVIEW.md).
+Verwenden Sie unter **Actions → Refresh Repair Prices → Run workflow** im Feld
+`source` die URL oder den Repository-Pfad einer freigegebenen JSON-Datei.
+Ein leeres Feld verwendet den hinterlegten Datensatz.
 
-> **The scheduled run is currently suspended** and the provenance of this
-> dataset is an open question. See `docs/CODE_REVIEW.md` section 2.1 before
-> re-enabling it.
+Bestehende Einträge haben Vorrang, auch bei `Preis auf Anfrage`. Die beiden
+Editoren merken sich entfernte Preise in `calculator.excludedPrices` und heben
+die Sperre beim erneuten Eintragen auf. Bei einer direkten Änderung der YAML-Datei
+tragen Sie `brand`, `device` und `repair` jeder entfernten Zeile dort selbst ein.
 
-- Run locally:
+<details>
+<summary>Preisliste lokal mit einer freigegebenen Datei prüfen</summary>
+
+Die ersten beiden Befehle schreiben lokale Dateien. Prüfen Sie die Änderungen
+vor der Veröffentlichung.
 
 ```sh
-# use Node version from .nvmrc
-nvm install
-nvm use
-
-# produce/update the phone-expert data file
-npm run sync:phone-expert
-
-# validate generated content
+PHONE_EXPERT_SOURCE=./preise.json npm run sync:phone-expert
+npm run prices:normalize
+npm run prices:check
 npm run content:validate
 ```
 
-- CI / GitHub Actions: `.github/workflows/owner-sync-phone-expert.yml` is
-  manual-only for now (`workflow_dispatch`); the monthly schedule is commented
-  out pending the decision above.
+</details>
 
 ## Kundenkarte (Stempari)
 

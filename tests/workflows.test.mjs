@@ -11,6 +11,13 @@ const deploy = await workflow('deploy');
 const validate = await workflow('validate-site');
 const { scripts } = JSON.parse(await fs.readFile('package.json', 'utf8'));
 
+test('repair price refresh is manual only and its display name matches the Pages trigger', async () => {
+  const refresh = await workflow('owner-sync-phone-expert');
+  assert.equal(refresh.name, 'Refresh Repair Prices');
+  assert.deepEqual(Object.keys(refresh.on), ['workflow_dispatch']);
+  assert.ok(deploy.on.workflow_run.workflows.includes(refresh.name));
+});
+
 test('finding 28: only the release job can issue Pages credentials', () => {
   assert.deepEqual(deploy.permissions, { contents: 'read' });
   assert.deepEqual(deploy.jobs.build.permissions ?? deploy.permissions, { contents: 'read' });

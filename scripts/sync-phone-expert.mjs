@@ -59,7 +59,7 @@ async function loadSource(src) {
 
 async function run() {
   const src = process.env.PHONE_EXPERT_SOURCE || defaultSource;
-  console.log('phone-expert: loading source', src);
+  console.log('Loading repair prices.');
   const input = await loadSource(src);
   if (!input) return;
 
@@ -80,10 +80,10 @@ async function run() {
   await fs.mkdir(outDir, { recursive: true });
   await fs.writeFile(outFile, JSON.stringify(out, null, 2), 'utf8');
   console.log(
-    `phone-expert: wrote ${out.length} entries to ${path.relative(ROOT, outFile)} ` +
+    `Saved ${out.length} repair ${out.length === 1 ? 'price' : 'prices'} ` +
     `(${stats.input} parsed, ${stats.deduped} duplicates merged, ${stats.droppedNoPrice} dropped without a price)`
   );
-  console.log('phone-expert: run "npm run prices:normalize" to fold these into the content store.');
+  console.log('Run "npm run prices:normalize" to update the calculator.');
 }
 
 if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith('sync-phone-expert.mjs')) {
