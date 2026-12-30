@@ -14,7 +14,7 @@ const { scripts } = JSON.parse(await fs.readFile('package.json', 'utf8'));
 test('finding 28: only the release job can issue Pages credentials', () => {
   assert.deepEqual(deploy.permissions, { contents: 'read' });
   assert.deepEqual(deploy.jobs.build.permissions ?? deploy.permissions, { contents: 'read' });
-  assert.deepEqual(deploy.jobs.deploy.permissions, { pages: 'write', 'id-token': 'write' });
+  assert.deepEqual(deploy.jobs.deploy.permissions, { contents: 'read', pages: 'write', 'id-token': 'write' });
 });
 
 test('finding 28: only the Google refresh command sees its key', async () => {
@@ -110,6 +110,28 @@ test('finding 33: publish only current main, skip confirmed duplicates and prese
   }
 });
 
+test('finding 33: a delayed or retried deploy must still match main immediately before publication', () => {
+  const steps = deploy.jobs.deploy.steps;
+  const publish = steps.findIndex((step) => step.uses?.startsWith('actions/deploy-pages@'));
+  const guard = steps[publish - 1];
+  assert.ok(guard?.run, 'missing final main check');
+  assert.equal(guard.if, undefined);
+  assert.equal(guard['continue-on-error'], undefined);
+  assert.equal(steps[publish].if, undefined);
+  assert.equal(guard.env.GH_TOKEN, '${{ github.token }}');
+  for (const main of ['current', 'newer', 'missing', 'error']) {
+    const stub = `gh() {
+      [[ "$1" == api && "$2" == repos/example/site/git/ref/heads/main && "$MAIN" != error ]] || return 1
+      if [[ "$MAIN" != missing ]]; then printf '%s\\n' "$MAIN"; fi
+    }`;
+    const result = spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', stub + '\n' + guard.run + '\necho publish'], {
+      env: { PATH: '/nonexistent', MAIN: main, GITHUB_REPOSITORY: 'example/site', GITHUB_SHA: 'current' }, encoding: 'utf8'
+    });
+    assert.equal(result.status === 0, main === 'current', main);
+    assert.equal(result.stdout.includes('publish\n'), main === 'current', main);
+  }
+});
+
 test('finding 7: main and successful owner runs upload only the validated checkout', () => {
   assert.deepEqual(deploy.on.push.branches, ['main']);
   assert.ok(deploy.on.workflow_run.workflows.includes('Owner Update Price Entry'));
@@ -129,8 +151,8 @@ test('finding 7: main and successful owner runs upload only the validated checko
   assert.ok(build.steps.every((step) => !step['continue-on-error']));
   assert.equal(publish.needs, 'build');
   assert.equal(publish.if, undefined);
-  assert.equal(publish.steps.length, 1);
-  assert.match(publish.steps[0].uses, /^actions\/deploy-pages@/);
+  assert.equal(publish.steps.length, 2);
+  assert.match(publish.steps.at(-1).uses, /^actions\/deploy-pages@/);
 });
 
 test('finding 7: finding 29: any failed owner, content or browser check stops the shared build', () => {
