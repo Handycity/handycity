@@ -82,22 +82,32 @@ for (const mode of ['JavaScript disabled', 'Alpine missing']) {
   }
 }
 
-test('finding 1: an initialized form prepares a local mail draft', async (t) => {
+test('finding 1: finding 9: an initialized form prepares a complete local email draft', async (t) => {
   const page = await localPage(t);
   await page.evaluate(() => {
-    window.navigation.addEventListener('navigate', (event) => {
+    if (!('navigation' in window)) throw new Error('Cannot intercept mail drafts in this browser.');
+    const navigation = /** @type {EventTarget} */ (window.navigation);
+    navigation.addEventListener('navigate', (event) => {
       if (!event.destination.url.startsWith('mailto:')) return;
       event.preventDefault();
       window.draft = event.destination.url;
     });
   });
   const form = page.locator('#kontakt form');
-  await form.locator('[name=name]').fill('Local Test');
-  await form.locator('[name=email]').fill('test@example.invalid');
-  await form.locator('[name=message]').fill('Test message');
+  const fields = {
+    name: 'Local Test', email: 'test@example.invalid', phone: '+43 000 1234',
+    device: 'Ä & Plus', message: 'Test message\nPlease call back.'
+  };
+  for (const [field, value] of Object.entries(fields)) await form.locator(`[name=${field}]`).fill(value);
   await form.locator('button').click();
-  await form.locator('[x-show="sent"]').waitFor({ state: 'visible' });
-  assert.match(await page.evaluate(() => window.draft), /^mailto:.*Test%20message/);
+  const draft = new URL(await page.evaluate(() => window.draft));
+  assert.equal(draft.protocol, 'mailto:');
+  const body = draft.searchParams.get('body');
+  for (const value of Object.values(fields)) assert.ok(body.includes(value), `Missing ${value} in draft`);
+  assert.equal(await form.locator('button').innerText(), 'E-Mail vorbereiten');
+  const instructions = await form.getByRole('status').innerText();
+  assert.ok(instructions.includes(draft.pathname));
+  assert.match(instructions, /kein E-Mail-Programm/);
   assert.equal(new URL(page.url()).search, '');
 });
 

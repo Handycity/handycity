@@ -81,18 +81,20 @@ const hoursLine = formatHoursLine(hours, { separator: ', ' });
             </div>
           ))}
 
-          <div x-show="sent" x-cloak class="text-sm text-green font-medium bg-green-light/50 rounded-lg px-4 py-3">
-            Ihr E-Mail-Programm wurde geöffnet. Bitte senden Sie die E-Mail ab, um Ihre Anfrage zu übermitteln.
+          <div x-show="prepared" x-cloak role="status" class="text-sm text-slate-800 font-medium bg-green-light/50 rounded-lg px-4 py-3">
+            Bitte prüfen und senden Sie den Entwurf in Ihrem E-Mail-Programm.
+            Falls sich kein E-Mail-Programm öffnet, kopieren Sie Ihre Angaben und schreiben Sie direkt an
+            <span class="select-all wrap-anywhere">{mailtoEmail}</span>.
           </div>
 
           <button
             type="submit"
             class="w-full bg-brand text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-light transition-colors cursor-pointer"
           >
-            Nachricht senden
+            E-Mail vorbereiten
           </button>
 
-          <p class="text-xs text-slate-500 text-center">Öffnet Ihr E-Mail-Programm mit den ausgefüllten Daten</p>
+          <p class="text-xs text-slate-600 text-center">Sie senden die Nachricht anschließend selbst in Ihrem E-Mail-Programm.</p>
         </fieldset>
       </form>
     </div>
@@ -102,7 +104,7 @@ const hoursLine = formatHoursLine(hours, { separator: ', ' });
 <script>
   document.addEventListener('alpine:init', () => {
     window.Alpine.data('contactForm', () => ({
-      sent: false,
+      prepared: false,
 
       submitForm(formEl: HTMLFormElement) {
         const data = new FormData(formEl);
@@ -110,18 +112,20 @@ const hoursLine = formatHoursLine(hours, { separator: ', ' });
         const name = data.get('name') || '';
         const device = data.get('device') || '';
         const userEmail = data.get('email') || '';
+        const phone = data.get('phone') || '';
         const message = data.get('message') || '';
 
         const subject = encodeURIComponent(`Reparaturanfrage von ${name}${device ? ' - ' + device : ''}`);
         const body = encodeURIComponent(
           `Name: ${name}\n` +
           `E-Mail: ${userEmail}\n` +
+          (phone ? `Telefon: ${phone}\n` : '') +
           (device ? `Gerät: ${device}\n` : '') +
           `\nNachricht:\n${message}`
         );
 
         window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
-        this.sent = true;
+        this.prepared = true;
       },
     }));
   });
