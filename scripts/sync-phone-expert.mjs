@@ -12,7 +12,9 @@ const outFile = path.join(outDir, 'prices.json');
 function priceFromDescription(text) {
   // Currency is mandatory in prose. Reject partial amounts, e.g. the last
   // digits of an unsupported thousands format, or more than one candidate.
-  const sides = text.split(/€|\beur(?:o)?\b/i);
+  const sides = text
+    .replace(/(\d)\s*(?:bis|oder|[–—−/])\s*(?=\d)/gi, '$1-')
+    .split(/€|\beur(?:o)?\b/i);
   if (sides.length !== 2) return 'Preis auf Anfrage';
   const candidates = [
     sides[0].match(/[\d\s.,'’+-]+$/)?.[0].trim(),

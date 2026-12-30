@@ -47,6 +47,9 @@ test('finding 13: unsupported or ambiguous amounts never become partial prices',
   const { cwd, run } = await scriptFixture(t);
   const descriptions = [
     'iPhone 15 € 99,-',
+    ...['–', '—', ' bis ', ' oder '].flatMap((separator) => [
+      `Akku 99${separator}130 €`, `Akku € 99${separator}130`
+    ]),
     ...[' ', '\u00a0', '\u202f', "'", '’'].flatMap((separator) => [
       `Akku 1${separator}299,90 €`, `Akku € 1${separator}299,90`
     ])
