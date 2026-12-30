@@ -120,10 +120,12 @@ function extractUpdatedDate(html) {
 
 function extractPriceText(html, fallbackPrice = '') {
   const stickyMatch = html.match(/data-testid="sticky-header-price">([^<]+)</);
-  if (stickyMatch) return cleanText(stickyMatch[1]);
+  const sticky = cleanText(stickyMatch?.[1]);
+  if (sticky) return sticky;
 
+  if (!/^\d+(?:\.\d{1,2})?$/.test(String(fallbackPrice).trim())) return 'Preis auf Anfrage';
   const numeric = Number(fallbackPrice);
-  if (!Number.isFinite(numeric)) return '';
+  if (!Number.isFinite(numeric)) return 'Preis auf Anfrage';
 
   const minimumFractionDigits = String(fallbackPrice).includes('.') ? 2 : 0;
   const formatted = new Intl.NumberFormat('de-AT', {
@@ -206,7 +208,7 @@ async function parseOffer(url, existingOffersByCode) {
 
   return {
     title,
-    price: extractPriceText(html, product?.offers?.price || ''),
+    price: extractPriceText(html, product?.offers?.price),
     url: canonicalUrl,
     image: Array.isArray(product.image) ? product.image[0] : (product.image || extractMetaContent(html, 'og:image')),
     imageAlt: `${title} von Handycity auf willhaben`,

@@ -9,6 +9,16 @@ const defaultSource = path.resolve(ROOT, 'research', 'phone-experts-repair-data.
 const outDir = path.resolve(ROOT, 'src', 'data', 'phone-expert');
 const outFile = path.join(outDir, 'prices.json');
 
+function priceFromDescription(text) {
+  // Currency is mandatory in prose. Reject partial amounts, e.g. the last
+  // digits of an unsupported thousands format, or more than one candidate.
+  const amounts = [
+    ...text.matchAll(/(?<![\d.,-])(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur(?:o)?\b)/gi),
+    ...text.matchAll(/(?:€|\beur(?:o)?)\s*(\d+(?:[.,]\d{1,2})?)(?![\d.,])/gi)
+  ];
+  return amounts.length === 1 ? amounts[0][1] : 'Preis auf Anfrage';
+}
+
 function normalizeItem(item) {
   if (!item) return null;
   const brand = item.brand || item.manufacturer || item.marke || item.vendor || item.make || '';
@@ -17,12 +27,8 @@ function normalizeItem(item) {
   let price = item.price ?? item.preis ?? item.amount ?? item.cost ?? item.price_eur ?? item.price_euro ?? item.price_eur_string ?? '';
   // Try to extract a numeric price from free-text fields when explicit price fields are missing
   const tryFields = [item.description, item.text, item.notes, item.body, item.price_text, item.detail, item.source_text].filter(Boolean).join('\n');
-  if (!price && tryFields) {
-    const m = tryFields.match(/([0-9]{1,3}(?:[.,][0-9]{1,2})?)(?=\s*(?:€|eur|eur\.|euro)?)/i);
-    if (m) price = m[1];
-  }
-  if (typeof price === 'object') price = price.value || price.amount || '';
-  price = String(price || '').trim();
+  if (typeof price === 'object') price = price.value ?? price.amount ?? '';
+  price = String(price).trim() || priceFromDescription(tryFields);
   if (!brand && !device && !repair) return null;
   return { brand: String(brand).trim(), device: String(device).trim(), repair: String(repair).trim(), price };
 }

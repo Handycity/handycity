@@ -24,8 +24,8 @@ export function calculatorPrices(source) {
     const repair = repairAliases.get(row.repair.trim().toLowerCase()) ?? row.repair.trim();
     const key = repair.toLowerCase();
     const existing = group.repairs.get(key);
-    if (!existing) group.repairs.set(key, { ...row, device: group.device, repair });
-    else if (existing.price !== row.price) conflicts.add(existing);
+    if (!existing) group.repairs.set(key, { brand: row.brand, device: group.device, repair, price: row.price });
+    if (row.pendingReview || (existing && existing.price !== row.price)) conflicts.add(group.repairs.get(key));
   }
 
   const prices = [];

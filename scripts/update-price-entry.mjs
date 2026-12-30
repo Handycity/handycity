@@ -33,7 +33,8 @@ if (action === 'remove') {
 } else if (index === -1) {
   prices.push({ brand, device, repair, price });
 } else {
-  prices[index] = { ...prices[index], brand, device, repair, price };
+  // A deliberate owner quote confirms even an imported zero under review.
+  prices[index] = { brand, device, repair, price };
 }
 
 content.calculator.prices = sortCalculatorPrices(prices);

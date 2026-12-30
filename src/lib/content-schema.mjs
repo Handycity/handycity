@@ -144,7 +144,8 @@ const priceEntry = z.object({
   brand: nonEmpty('brand'),
   device: nonEmpty('device'),
   repair: nonEmpty('repair'),
-  price: nonEmpty('price')
+  price: nonEmpty('price'),
+  pendingReview: z.literal(true).optional()
 });
 
 const calculator = z.object({

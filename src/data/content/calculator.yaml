@@ -777,6 +777,7 @@ calculator:
       device: Apple iPhone 14 Plus
       repair: Sonstiger Fehler
       price: €0
+      pendingReview: true
     - brand: Apple
       device: Apple iPhone 14 Plus
       repair: Stumm Schalter

@@ -101,7 +101,8 @@ export function normalizePriceList(entries) {
       brand: normalizeBrand(raw?.brand),
       device: normalizeDevice(raw?.device),
       repair: normalizeRepair(raw?.repair),
-      price: normalizePrice(raw?.price)
+      price: normalizePrice(raw?.price),
+      ...(raw?.pendingReview === true ? { pendingReview: true } : {})
     };
 
     if (!normalized.brand || !normalized.device || !normalized.repair || !normalized.price) {

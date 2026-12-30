@@ -49,7 +49,7 @@ async function findHardCodedBusinessData() {
 const { content } = await readContent();
 failOnValidationErrors(content);
 for (const { brand, device, repair } of calculatorPrices(content.calculator.prices).conflicts) {
-  console.warn(`Conflicting repair estimates: ${brand} / ${device} / ${repair}. Showing "Preis auf Anfrage".`);
+  console.warn(`Repair estimate needs confirmation: ${brand} / ${device} / ${repair}. Showing "Preis auf Anfrage".`);
 }
 
 const hardCoded = await findHardCodedBusinessData();
