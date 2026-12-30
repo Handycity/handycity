@@ -63,8 +63,8 @@ const schemaLocalBusiness = {
     "latitude": company.geo.lat,
     "longitude": company.geo.lng
   },
-  "openingHoursSpecification": content.hours.filter((h: any) => h.time !== 'Geschlossen').map((h: any) => {
-    const dayMap: Record<string, string> = { Montag: 'Monday', Dienstag: 'Tuesday', Mittwoch: 'Wednesday', Donnerstag: 'Thursday', Freitag: 'Friday', Samstag: 'Saturday' };
+  "openingHoursSpecification": content.hours.filter((h) => h.time.trim() !== 'Geschlossen').map((h) => {
+    const dayMap: Record<string, string> = { Montag: 'Monday', Dienstag: 'Tuesday', Mittwoch: 'Wednesday', Donnerstag: 'Thursday', Freitag: 'Friday', Samstag: 'Saturday', Sonntag: 'Sunday' };
     const { open, close } = parseOpeningHours(h.time);
     return {
       "@type": "OpeningHoursSpecification",
