@@ -349,8 +349,9 @@ test('finding 26: marketplace preview refers visitors to Willhaben for availabil
   assert.doesNotMatch(copy, /Live-Sync|aktuelle Anzeigen|live synchronisiert/i);
   assert.match(copy, /Verfügbarkeit.*auf Willhaben prüfen/);
   const date = absoluteDate(willhaben.verifiedOn);
-  if (date) assert.ok(copy.includes('Zuletzt geprüft am ' + date));
-  else assert.ok(!copy.includes('Zuletzt geprüft am'));
+  if (date) assert.ok(copy.includes('Angebotsstand vom ' + date));
+  else assert.ok(!copy.includes('Angebotsstand vom'));
+  assert.ok(!copy.includes('Zuletzt geprüft am'));
 });
 
 for (const width of [320, 390, 1280]) {

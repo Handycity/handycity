@@ -1,6 +1,7 @@
 import { failOnValidationErrors, readContent, writeContent } from './lib/content-admin.mjs';
 import { isWillhabenUrl } from '../src/lib/willhaben-links.mjs';
 import { readLimited } from './lib/read-limited.mjs';
+import { isDeepStrictEqual } from 'node:util';
 
 const DEFAULT_SHOP_URL = 'https://www.willhaben.at/iad/shop/handycity-ak-gmbh';
 const SHOP_URL = process.env.WILLHABEN_SHOP_URL || DEFAULT_SHOP_URL;
@@ -247,15 +248,16 @@ for (const url of offerUrls) {
   offers.push(await parseOffer(url, existingOffersByCode));
 }
 
-content.willhaben.url = SHOP_URL;
-content.willhaben.verifiedOn = formatVerifiedOn();
-content.willhaben.offers = offers;
-
-if (content.social?.willhaben) {
-  content.social.willhaben = SHOP_URL;
+const changed = content.willhaben.url !== SHOP_URL || !isDeepStrictEqual(content.willhaben.offers, offers);
+const socialChanged = content.social?.willhaben && content.social.willhaben !== SHOP_URL;
+if (changed) {
+  content.willhaben.url = SHOP_URL;
+  content.willhaben.verifiedOn = formatVerifiedOn();
+  content.willhaben.offers = offers;
 }
+if (socialChanged) content.social.willhaben = SHOP_URL;
 
 failOnValidationErrors(content);
-await writeContent(content);
+if (changed || socialChanged) await writeContent(content);
 
 console.log(`Synced ${offers.length} willhaben offer(s) from ${SHOP_URL}`);

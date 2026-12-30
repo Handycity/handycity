@@ -45,14 +45,15 @@ jobs:
           WILLHABEN_MAX_OFFERS: ${{ github.event.inputs.max_offers }}
         run: |
           npm run owner:sync:willhaben
-          npm run content:validate
-          ASTRO_TELEMETRY_DISABLED=1 PUBLIC_SITE_BASE=/ npm run build
-          npm run assets:validate
-
-          if git diff --quiet; then
+          printf 'Daten geprüft am %s UTC.\n' "$(date -u '+%Y-%m-%d %H:%M')" >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- src/data/content; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+
+          npm run content:validate
+          ASTRO_TELEMETRY_DISABLED=1 PUBLIC_SITE_BASE=/ npm run build
+          npm run assets:validate
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

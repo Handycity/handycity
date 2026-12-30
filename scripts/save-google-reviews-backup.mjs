@@ -1,5 +1,6 @@
 import { failOnValidationErrors, readContent, writeContent } from './lib/content-admin.mjs';
 import { fetchGoogleReviews } from '../src/lib/google-places-reviews.ts';
+import { isDeepStrictEqual } from 'node:util';
 
 const apiKey = process.env.GOOGLE_PLACES_API_KEY;
 if (!apiKey) throw new Error('GOOGLE_PLACES_API_KEY is required to refresh the saved reviews.');
@@ -22,7 +23,8 @@ const reviews = await fetchGoogleReviews({
 });
 if (!reviews) throw new Error('Google location lookup failed. Check the configured location.');
 
-content.reviews = { ...content.reviews, ...reviews };
+const saved = content.reviews;
+content.reviews = { ...saved, ...reviews };
 failOnValidationErrors(content);
-await writeContent(content);
+if (!isDeepStrictEqual(saved, content.reviews)) await writeContent(content);
 console.log(`Saved Google backup reviews: ${reviews.items.length} items, rating ${reviews.averageRating}, total ${reviews.totalReviews}`);

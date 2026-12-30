@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
 import yaml from 'js-yaml';
 
@@ -26,18 +28,82 @@ test('finding 28: only the Google refresh command sees its key', async () => {
   assert.ok(job.steps.slice(job.steps.indexOf(privileged[0]) + 1).some((step) => step.run?.includes('npm run build')));
 });
 
-test('finding 7: skipped dispatches and failed owner runs cannot cancel a Pages release', () => {
-  const eligible = "github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')";
-  assert.equal(deploy.jobs.build.if, eligible);
+test('finding 7: finding 33: skipped dispatches and failed or unchanged owner runs cannot cancel Pages', () => {
+  const eligible = "github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha != github.sha))";
+  assert.equal(deploy.jobs.gate?.if, eligible);
   // An isolated group also prevents a skipped run from displacing a pending release.
   assert.equal(deploy.concurrency.group, '${{ (' + eligible + ") && 'pages' || github.run_id }}");
+  assert.equal(deploy.concurrency['cancel-in-progress'], false);
+});
+
+test('finding 33: an unchanged feed skips the build and records its check time', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'feed-gate-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  for (const name of ['willhaben', 'google-reviews', 'phone-expert']) {
+    const { jobs } = await workflow('owner-sync-' + name);
+    const run = jobs.sync.steps.find((step) => step.id === 'sync').run;
+    const check = run.indexOf('if git diff --quiet');
+    assert.ok(check >= 0 && check < run.indexOf('npm run build'), name);
+    const beforeBuild = run.slice(0, run.indexOf('npm run content:validate'));
+    assert.ok(beforeBuild.includes('GITHUB_STEP_SUMMARY'));
+    assert.ok(!beforeBuild.includes('git push'));
+    for (const diff of ['0', '1']) {
+      const output = path.join(dir, name + diff);
+      const stub = `npm() { :; }
+        date() { echo check-time; }
+        git() { [[ "$1" == diff ]] || exit 2; return "$DIFF"; }`;
+      const result = spawnSync('/bin/bash', ['-e', '-c', stub + '\n' + beforeBuild + '\necho build'], {
+        env: { PATH: '/nonexistent', DIFF: diff, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: output }, encoding: 'utf8'
+      });
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(await fs.readFile(output, 'utf8'), /check-time/);
+      assert.equal(result.stdout.trim(), diff === '1' ? 'build' : '', name);
+    }
+  }
+});
+
+test('finding 33: skip only a confirmed successful release of this SHA, preserving manual recovery', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-history-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const gate = deploy.jobs.gate;
+  assert.deepEqual(gate?.permissions, { deployments: 'read' });
+  assert.equal(gate.outputs.publish, '${{ steps.history.outputs.publish }}');
+  const command = gate.steps.find((step) => step.id === 'history').run;
+  for (const [history, status, event, publish] of [
+    ['current', 'success', 'workflow_run', false], ['current', 'success', 'push', false],
+    ['current', 'success', 'workflow_dispatch', true], ['older', 'success', 'workflow_run', true],
+    ['current', 'failure', 'push', true], ['none', '', 'push', true],
+    ['error', '', 'workflow_run', true], ['current', 'error', 'workflow_run', true]
+  ]) {
+    // No executable search path or credentials. Only the shell fixture below serves history.
+    const gh = `gh() {
+      [[ "$1" == api ]] || return 1
+      case "$2" in
+        */deployments?environment=github-pages*)
+          [[ "$HISTORY" != error ]] || return 1
+          if [[ "$HISTORY" != none ]]; then printf '42\\t%s\\n' "$HISTORY"; fi ;;
+        */deployments/42/statuses*)
+          [[ "$STATUS" != error ]] || return 1
+          printf '%s\\n' "$STATUS" ;;
+        *) return 1 ;;
+      esac
+    }`;
+    const output = path.join(dir, [history, status, event].join('-'));
+    const result = spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', gh + '\n' + command], {
+      env: { PATH: '/nonexistent', GITHUB_EVENT_NAME: event, GITHUB_REPOSITORY: 'example/site',
+        GITHUB_SHA: 'current', HISTORY: history, STATUS: status, GITHUB_OUTPUT: output }, encoding: 'utf8'
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal((await fs.readFile(output, 'utf8')).trim(), 'publish=' + publish, `${history}, ${status}, ${event}`);
+  }
 });
 
 test('finding 7: main and successful owner runs upload only the validated checkout', () => {
   assert.deepEqual(deploy.on.push.branches, ['main']);
   assert.ok(deploy.on.workflow_run.workflows.includes('Owner Update Price Entry'));
   const { build, deploy: publish } = deploy.jobs;
-  assert.match(build.if, /github\.event\.workflow_run\.conclusion == 'success'/);
+  assert.equal(build.needs, 'gate');
+  assert.equal(build.if, "needs.gate.outputs.publish == 'true'");
   const checkout = build.steps.filter((step) => step.uses?.startsWith('actions/checkout@'));
   assert.equal(checkout.length, 1);
   assert.equal(checkout[0].with.ref, '${{ github.sha }}');

@@ -31,6 +31,6 @@ for (const verifiedOn of ['', 'gestern']) {
       willhaben.offers = [{ ...listing(1234567890), listedAt: 'gestern' }];
     });
     assert.ok(html.includes('14.02.2025'));
-    assert.ok(!/vor einem Monat|3 weeks ago|Anzeige vom gestern|Zuletzt geprüft am|Live-Sync|regelmaessig synchronisiert/i.test(html));
+    assert.ok(!/vor einem Monat|3 weeks ago|Anzeige vom gestern|Angebotsstand vom|Zuletzt geprüft am|Live-Sync|regelmaessig synchronisiert/i.test(html));
   });
 }

@@ -538,7 +538,7 @@ Workflow:
 Damit aenderbar:
 
 - Live-Angebote aus dem Willhaben-Shop automatisch in den Content-Store uebernehmen
-- `verifiedOn` automatisch auf den aktuellen Tag setzen
+- `verifiedOn` zeigt den Stand der gespeicherten Angebote. Nur geänderte Anzeigen oder ein neuer Shop-Link aktualisieren dieses Datum. Die Prüfzeit steht bei jedem erfolgreichen Abruf in der Zusammenfassung des Workflows.
 - Trigger-basiert: manuell ueber `Run workflow` oder regelmaessig per Zeitplan
 
 ### Felder

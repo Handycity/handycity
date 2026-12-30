@@ -150,11 +150,12 @@ export async function fetchGoogleReviews({
     .slice(0, maxItems)
     .map((review, index) => {
       const text = normalizeText(review.text);
+      const date = reviewDate(review.time);
       return {
         name: review.author_name?.trim() || `Google Nutzer ${index + 1}`,
         text,
         rating: clampRating(review.rating),
-        date: reviewDate(review.time)
+        ...(date ? { date } : {})
       };
     })
     .filter((review) => review.text.length > 0);

@@ -25,14 +25,44 @@ permissions:
   contents: read
 
 concurrency:
-  # GitHub assigns concurrency before it evaluates the build condition.
-  # Skipped runs must never cancel an active or pending deployment.
-  group: ${{ (github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')) && 'pages' || github.run_id }}
-  cancel-in-progress: true
+  # A completed owner job with the same starting SHA did not advance main.
+  # Give skipped runs their own group so they cannot displace a pending release.
+  group: ${{ (github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha != github.sha))) && 'pages' || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
+  gate:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_sha != github.sha))
+    runs-on: ubuntu-latest
+    permissions:
+      deployments: read
+    outputs:
+      publish: ${{ steps.history.outputs.publish }}
+    steps:
+      - id: history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          # Only a confirmed successful release of this exact commit is a duplicate.
+          # A manual dispatch always rebuilds, even for the current Pages revision.
+          publish=true
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            endpoint="repos/$GITHUB_REPOSITORY/deployments"
+            if latest=$(gh api "$endpoint?environment=github-pages&per_page=1" --jq '.[0] | select(. != null) | [.id, .sha] | @tsv'); then
+              read -r id sha <<< "$latest"
+              if [[ "$id" =~ ^[0-9]+$ && "$sha" == "$GITHUB_SHA" ]]; then
+                if state=$(gh api "$endpoint/$id/statuses?per_page=1" --jq '.[0].state // ""') && [[ "$state" == success ]]; then
+                  publish=false
+                fi
+              fi
+            fi
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
   build:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    needs: gate
+    if: needs.gate.outputs.publish == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6

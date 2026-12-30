@@ -43,14 +43,15 @@ jobs:
           # Fold the import into calculator.prices. The page no longer merges it
           # at render time, so without this the sync would change nothing.
           npm run prices:normalize
-          npm run content:validate
-          ASTRO_TELEMETRY_DISABLED=1 PUBLIC_SITE_BASE=/ npm run build
-          npm run assets:validate
-
-          if git diff --quiet; then
+          printf 'Daten geprüft am %s UTC.\n' "$(date -u '+%Y-%m-%d %H:%M')" >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet -- src/data/content src/data/phone-expert; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+
+          npm run content:validate
+          ASTRO_TELEMETRY_DISABLED=1 PUBLIC_SITE_BASE=/ npm run build
+          npm run assets:validate
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
