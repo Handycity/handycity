@@ -165,6 +165,39 @@ test('finding 22: the landscape menu scrolls to the final actions and Escape ret
   assert.ok(await toggle.evaluate((button) => button === document.activeElement));
 });
 
+test('finding 30: model search filters each brand and handles no results, clear and Back', async (t) => {
+  const page = await localPage(t, { viewport: { width: 320, height: 760 }, reducedMotion: 'reduce' });
+  const calculator = page.locator('#preisrechner');
+  const rows = JSON.parse(await page.locator('#repair-price-data').textContent());
+  const brands = Map.groupBy(rows, (row) => row.brand);
+  const search = calculator.getByRole('searchbox', { name: 'Modell suchen' });
+  for (const [brand, group] of brands) {
+    const models = [...new Set(group.map((row) => row.device))];
+    await calculator.getByText(brand, { exact: true }).first().click();
+    await calculator.locator('h3:focus').filter({ hasText: 'Welches Modell?' }).waitFor();
+    assert.ok(await search.isVisible());
+    assert.equal(await search.inputValue(), '');
+    const choices = calculator.locator('#device-options button');
+    assert.equal(await choices.count(), models.length);
+    await search.fill('zzzz-kein-treffer');
+    assert.equal(await choices.count(), 0);
+    assert.match(await calculator.getByRole('status').innerText(), /Kein Modell gefunden/);
+    assert.equal(await calculator.getByRole('link', { name: /Kontakt aufnehmen/ }).getAttribute('href'), '#kontakt');
+    await calculator.getByRole('button', { name: 'Suche löschen' }).click();
+    assert.ok(await search.evaluate((el) => el === document.activeElement));
+    assert.equal(await choices.count(), models.length);
+    const model = models.at(-1);
+    const query = '  ' + model.toUpperCase() + '  ';
+    await search.fill(query);
+    assert.equal(await choices.count(), models.filter((value) => value.toUpperCase().includes(model.toUpperCase())).length);
+    await calculator.getByText(model, { exact: true }).first().click();
+    await calculator.getByRole('button', { name: 'Zurück zur Modellwahl', exact: true }).click();
+    assert.equal(await search.inputValue(), query);
+    assert.ok(await calculator.evaluate((section) => section.scrollWidth <= section.clientWidth));
+    await calculator.getByRole('button', { name: 'Zurück zur Markenwahl', exact: true }).click();
+  }
+});
+
 test('finding 23: keyboard selection and Back focus the active step, then the contact action', async (t) => {
   const page = await localPage(t, { viewport: { width: 390, height: 780 }, reducedMotion: 'reduce' });
   const calculator = page.locator('#preisrechner');
@@ -180,8 +213,12 @@ test('finding 23: keyboard selection and Back focus the active step, then the co
   await calculator.locator('h3:focus').filter({ hasText: 'Welches Modell?' }).waitFor();
   await select('Welche Marke', 'Shift+Tab');
   await select('Welches Modell?');
+  await page.keyboard.press('Tab');
+  assert.ok(await calculator.locator('input[type="search"]:focus').isVisible());
   await select('Was sollen wir reparieren?');
   await select('Welches Modell?', 'Shift+Tab');
+  await page.keyboard.press('Tab');
+  assert.ok(await calculator.locator('input[type="search"]:focus').isVisible());
   await select('Was sollen wir reparieren?');
   await select('Fertig ausgewählt');
   await page.keyboard.press('Tab');
@@ -220,6 +257,10 @@ test('finding 24: input edges and keyboard outlines contrast with their surround
   const firstBrand = calculator.getByRole('button').first();
   await firstBrand.press('Enter');
   await calculator.locator('h3:focus').waitFor();
+  await page.keyboard.press('Tab');
+  const search = calculator.getByRole('searchbox');
+  assert.ok(await search.evaluate(contrast, 'borderTop') >= 3);
+  assert.ok(await search.evaluate(contrast, 'outline') >= 3);
   await page.keyboard.press('Tab');
   const model = calculator.locator('button:focus');
   for (const element of [model, ...fields]) {

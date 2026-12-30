@@ -172,7 +172,7 @@ const progressSteps = [
           class="group inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-light transition-colors"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-          <span x-text="'← Zurück zu ' + selectedBrand"></span>
+          <span>Zurück zur Markenwahl</span>
         </button>
 
         <div class="text-center mt-4 mb-5">
@@ -180,7 +180,22 @@ const progressSteps = [
           <p class="text-sm text-slate-600 mt-1" x-text="'Dein ' + selectedBrand + ' Gerät auswählen'"></p>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div class="mx-auto mb-5 max-w-lg">
+          <label for="device-search" class="block text-sm font-medium text-slate-700">Modell suchen</label>
+          <div class="relative mt-2">
+            <input id="device-search" type="search" x-ref="search" x-model="query" aria-controls="device-options"
+              autocomplete="off" class="w-full rounded-lg border border-slate-500 bg-white py-2.5 pr-12 pl-3 [&::-webkit-search-cancel-button]:appearance-none" />
+            <button type="button" aria-label="Suche löschen" x-show="query" @click="query = ''; $refs.search.focus()"
+              class="absolute inset-y-0 right-0 w-11 rounded-lg text-xl text-slate-600 hover:text-brand">
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          <p role="status" class="mt-2 text-sm text-slate-600"
+            x-text="devices.length ? devices.length + (devices.length === 1 ? ' Modell' : ' Modelle') : 'Kein Modell gefunden.'"></p>
+          <a x-show="!devices.length" href="#kontakt" class="mt-3 inline-block font-semibold text-brand underline underline-offset-4">Kontakt aufnehmen</a>
+        </div>
+
+        <div id="device-options" class="grid grid-cols-2 sm:grid-cols-3 gap-4">
           <template x-for="device in devices" :key="device">
             <button
               type="button"
@@ -189,7 +204,7 @@ const progressSteps = [
               :class="selectedDevice === device ? 'border-brand bg-brand/5 text-brand shadow-md shadow-brand/10' : 'border-slate-100 hover:border-brand/40'"
             >
               <div class="text-2xl mb-2" aria-hidden="true">📱</div>
-              <div class="text-sm" x-text="device"></div>
+              <div class="text-sm wrap-anywhere" x-text="device"></div>
             </button>
           </template>
         </div>
@@ -208,7 +223,7 @@ const progressSteps = [
           class="group inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-brand-light transition-colors"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
-          <span>← Zurück zu Modellwahl</span>
+          <span>Zurück zur Modellwahl</span>
         </button>
 
         <div class="mt-4 mb-5 flex flex-wrap items-center justify-center gap-2">
@@ -296,6 +311,7 @@ const progressSteps = [
         }
       })(),
       step: 1,
+      query: '',
       selectedBrand: '',
       selectedDevice: '',
       selectedRepair: '',
@@ -311,7 +327,12 @@ const progressSteps = [
         return match ? match[1] : '🔧';
       },
       get brands()  { return [...new Set(this.allPrices.map((p) => p.brand))]; },
-      get devices() { return [...new Set(this.allPrices.filter((p) => p.brand === this.selectedBrand).map((p) => p.device))]; },
+      get devices() {
+        const search = this.query.trim().toLowerCase();
+        return [...new Set(this.allPrices
+          .filter((p) => p.brand === this.selectedBrand && p.device.toLowerCase().includes(search))
+          .map((p) => p.device))];
+      },
       get repairs() { return this.allPrices.filter((p) => p.brand === this.selectedBrand && p.device === this.selectedDevice); },
       focusStep() {
         this.$nextTick(() => {
@@ -331,7 +352,7 @@ const progressSteps = [
       isStepCurrent(index) {
         return this.step === index && !(index === 3 && this.selectedRepair);
       },
-      selectBrand(b)  { this.selectedBrand = b; this.selectedDevice = ''; this.selectedRepair = ''; this.step = 2; this.focusStep(); },
+      selectBrand(b)  { this.selectedBrand = b; this.query = ''; this.selectedDevice = ''; this.selectedRepair = ''; this.step = 2; this.focusStep(); },
       selectDevice(d) { this.selectedDevice = d; this.selectedRepair = ''; this.step = 3; this.focusStep(); },
       selectRepair(repair) {
         this.selectedRepair = repair;
