@@ -68,18 +68,12 @@ Hier liegen fast alle bearbeitbaren Inhalte:
 
 - `public/images/`
 
-Aktuell verwendete Bilder:
-
-- `public/images/handycity_logo_v1.png`
-- `public/images/store-image-in.jpg`
-- `public/images/display-reparatur.jpg`
-- `public/images/kamera-reparatur.jpg`
-- `public/images/willhaben.jpg`
+Die Zuordnung der Dateien zu den Seiten steht in [Abschnitt 7](#7-bilder-austauschen).
 
 ### Dokumentation
 
 - `EDITING.md` -> kuerzere Bearbeitungsanleitung
-- `public/images/README.md` -> Bilder-Anleitung
+- [Bilder austauschen](#7-bilder-austauschen)
 - `OWNER_GUIDE.md` -> diese vollstaendige Betreiber-Dokumentation
 
 ### GitHub Actions
@@ -1009,19 +1003,20 @@ Der einfachste und sicherste Weg ist:
 
 ### Aktuelle Bilddateien
 
-- `public/images/handycity_logo_v1.png`
-- `public/images/store-image-in.jpg`
+- `public/images/handycity_logo.png` – Logo in der Kopfzeile auf allen Seiten
+- `public/images/store-image-in.webp` – großes Bild der Startseite und Innenansicht im Info-Bereich
+- `public/images/store-image-in.jpg` – Vorschaubild beim Teilen eines Links in sozialen Netzwerken
+- `public/images/shop-innen-left.avif` – Bild neben den häufigen Fragen
+- `public/images/shop-innen-right.avif` – Bild neben den Services
 - `public/images/display-reparatur.jpg`
 - `public/images/kamera-reparatur.jpg`
 - `public/images/willhaben.jpg`
 
 ### Beispiel 1 - Hero-Bild ersetzen
 
-Neue Datei hochladen als:
-
-- `public/images/store-image-in.jpg`
-
-Dann wird das neue Bild automatisch im Hero genutzt.
+Exportieren Sie das neue Bild als WebP im Format 16:9 und ersetzen Sie `public/images/store-image-in.webp`.
+Wenn auch die Link-Vorschau dasselbe Motiv zeigen soll, exportieren Sie zusätzlich ein JPEG und ersetzen Sie `public/images/store-image-in.jpg`.
+Das Ändern der Dateiendung allein wandelt das Bildformat nicht um.
 
 ### Beispiel 2 - Willhaben-Bild ersetzen
 

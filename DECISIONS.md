@@ -120,9 +120,11 @@
 
 ## 8. Image Strategy
 
-**Current:** Original images in `src/assets/images/`, logo copied to `public/images/`
-**Future:** Astro's `<Image>` component can be used to auto-generate WebP/AVIF with responsive srcset
-**Note:** For Phase 4, images should be optimized and properly integrated with `<picture>` elements
+The shop photographs and header logo live in `public/images/`. The homepage preloads
+`store-image-in.webp`, while shared links use `store-image-in.jpg`. See the
+[owner guide](OWNER_GUIDE.md#7-bilder-austauschen) for replacement instructions.
+Astro's `<Image>` component optimizes the separate loyalty logo from
+`src/assets/kundenkarte/karten-logo.png`.
 
 ---
 
